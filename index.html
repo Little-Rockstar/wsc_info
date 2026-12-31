@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WSC 유니폼 번호 만들기</title>
+<meta name="claude:search" content="월드 사커 챔스(World Soccer Champs) 데이터팩용 구단 꾸미기 도구. 게임 속 선수 몸통 모양 미리보기에서 홈과 원정 유니폼의 무늬 20종, 색 37개, 팀 이름 배너 색을 고르고 구단 정보를 적으면 setClub, addClub 코드가 바로 나온다. 구단 보관함, 색과 무늬 도감, 자세한 설정, 라이트와 다크 모드가 있는 앱 모양 화면. WSC kit designer, jersey maker, DataPackStudio helper.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;font-size:16px;--r:1.5rem;--gap:.875rem;
+--bg:light-dark(#f5f6f8,#0e0f11);--card:light-dark(#fff,#191a1e);--in:light-dark(#f3f4f7,#25262c);--up:light-dark(#fff,#3b3d46);--ink:light-dark(#17191e,#f5f6f8);--sub:light-dark(#4a5160,#bcc0ca);--mute:light-dark(#666e7c,#989da9);--line:light-dark(#eceef1,#292a31);--stage:light-dark(#eef0f4,#212228);
+--red:light-dark(#d22030,#ff7f88);--redbg:light-dark(#fff0f1,#36191d);--org:light-dark(#935000,#ffc063);--orgbg:light-dark(#fff6e6,#33270f);--grn:light-dark(#067a4b,#4fd8a0);--grnbg:light-dark(#e9f9f1,#132c23);
+--pri:#2272eb;--on:#fff;--pi:light-dark(#1b64da,#7ab4ff);--pt:light-dark(#ebf3ff,#1b2a44)}
+:root[data-accent=green]{--pri:#0b7f55;--pi:light-dark(#0a734d,#57d9a3);--pt:light-dark(#e5f7ef,#14302a)}
+:root[data-accent=purple]{--pri:#6f45d6;--pi:light-dark(#6339c9,#b79cff);--pt:light-dark(#f1ecff,#2a2344)}
+:root[data-accent=orange]{--pri:#c9430a;--pi:light-dark(#b63c08,#ff9d6b);--pt:light-dark(#fff0e8,#3a2317)}
+:root[data-accent=pink]{--pri:#cc2f69;--pi:light-dark(#bd2860,#ff8db4);--pt:light-dark(#ffecf3,#3c1f2c)}
+:root[data-accent=mono]{--pri:light-dark(#17191e,#f5f6f8);--on:light-dark(#fff,#0e0f11);--pi:var(--ink);--pt:var(--in)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
+:root[data-font=s]{font-size:15px}:root[data-font=l]{font-size:18px}:root[data-font=xl]{font-size:20px}
+:root[data-round=s]{--r:.625rem}:root[data-round=l]{--r:2rem}:root[data-dense]{--gap:.5rem}
+:root[data-sharp]{--sub:var(--ink);--mute:light-dark(#3d4451,#d5d8de);--line:light-dark(#a3aab5,#6b707c)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.01em;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}button,input,select,textarea{font:inherit;letter-spacing:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;transition:transform .15s,background .15s,color .15s}button:active{transform:scale(.97)}button:disabled{opacity:.3;cursor:default;transform:none}
+:focus-visible{outline:2px solid var(--pi);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root[data-still] *,:root[data-still] *::before,:root[data-still] *::after{animation:none!important;transition:none!important}
+.card{background:var(--card);border-radius:var(--r);padding:1.25rem}
+h1{font-size:1.625rem;font-weight:700;letter-spacing:-.03em;line-height:1.3}h2{font-size:1.125rem;font-weight:700;letter-spacing:-.02em;line-height:1.4}
+.d{color:var(--mute);font-size:.875rem}
+.btn{min-height:3.125rem;padding:0 1.25rem;border-radius:calc(var(--r)*.62);background:var(--pri);color:var(--on);font-weight:600;width:100%}.btn.g{background:var(--in);color:var(--ink)}.btn.r{background:var(--redbg);color:var(--red)}.btn.s{min-height:2.75rem;width:auto;font-size:.9375rem;padding:0 1.125rem}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+</style></head><body>
+<style>
+#app{display:grid;grid-template-columns:14.5rem minmax(0,1fr);min-height:100dvh;max-width:92rem;margin:auto}
+#nav{position:sticky;top:0;height:100dvh;padding:1.5rem .5rem 1rem 1rem;display:flex;flex-direction:column;gap:.125rem}
+#nav>b{font-size:1.0625rem;font-weight:700;letter-spacing:-.03em;padding:0 .875rem 1.5rem;line-height:1.35}
+#tabs{display:contents}
+#tabs button{display:flex;align-items:center;gap:.75rem;min-height:3rem;padding:0 .875rem;border-radius:calc(var(--r)*.62);color:var(--mute);font-weight:500;text-align:left}
+#tabs svg{width:1.4375rem;height:1.4375rem;flex:none;fill:currentColor}
+#tabs button:hover{color:var(--ink)}#tabs button[aria-current=page]{color:var(--ink);background:var(--card);font-weight:600;box-shadow:0 1px 3px #0000000f}
+#sync{margin-top:auto;padding:.875rem;font-size:.8125rem;color:var(--mute);line-height:1.5}
+#mini{display:none}
+#top{position:sticky;top:0;z-index:20;height:4rem;padding:0 1.25rem;display:flex;align-items:center;gap:.125rem;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#club{display:flex;align-items:center;gap:.625rem;min-height:2.75rem;padding:0 .5rem 0 0;font-weight:700;font-size:1.125rem;letter-spacing:-.02em;margin-right:auto;border-radius:1rem}
+#club span:not(.crest){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#club .crest{width:2.125rem}#club>svg{width:1rem;flex:none;color:var(--mute);margin-left:-.25rem}
+.ic{width:2.75rem;height:2.75rem;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--sub)}.ic:hover{background:var(--in)}.ic svg,.ln{width:1.3125rem;height:1.3125rem;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+claude-share,claude-comment{--claude-color:var(--ink);--claude-background:transparent;--claude-radius:22px;--claude-height:44px}
+main{padding:0 1.25rem 3rem}
+.crest{border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none;aspect-ratio:1;box-shadow:0 0 0 1px #0000000f}.crest img{width:78%;height:78%;object-fit:contain}.crest svg{width:58%;height:58%}
+@media(max-width:1099px){#app{grid-template-columns:5.5rem minmax(0,1fr)}#nav{padding:1rem .375rem}#nav>b,#sync{display:none}#tabs button{flex-direction:column;justify-content:center;gap:.25rem;font-size:.8125rem;min-height:4rem;padding:0;text-align:center}}
+@media(max-width:899px){#app{display:block;padding-bottom:6rem}
+#nav{position:fixed;inset:auto .75rem calc(.75rem + env(safe-area-inset-bottom,0px));z-index:30;height:auto;flex-direction:row;flex-wrap:wrap;gap:0;padding:.375rem;border-radius:1.875rem;background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:0 .5rem 2rem #00000024,inset 0 0 0 1px light-dark(#ffffffb3,#ffffff17),0 0 0 1px light-dark(#0000000d,transparent)}
+#tabs{display:flex;flex:0 0 100%}#tabs button{flex:1;min-height:3.25rem;gap:.125rem;background:none!important;box-shadow:none!important;white-space:nowrap;border-radius:1.5rem;letter-spacing:-.03em}
+#mini.on{display:flex;flex:0 0 100%;align-items:center;gap:.5rem;padding:.125rem .125rem .4375rem .875rem;margin-bottom:.25rem;border-bottom:1px solid light-dark(#00000012,#ffffff14)}
+#mini>button:first-child{flex:1;text-align:left;line-height:1.3;min-height:2.75rem}#mini small{display:block;font-size:.8125rem;color:var(--mute)}#mini code{font-weight:600;font-size:1.0625rem;white-space:nowrap;letter-spacing:0}#mini .btn{flex:none;border-radius:1.5rem}
+#mini code{display:block;overflow:hidden;text-overflow:ellipsis}:root[data-font=xl] .ban .go{display:none}#top{padding:0 .75rem 0 1rem;height:3.5rem}main{padding:0 .75rem 1rem}#app:has(#mini.on){padding-bottom:9.5rem}.vh{padding-inline:.25rem}}
+@media(min-width:600px) and (max-width:899px){#nav{max-width:34rem;margin-inline:auto}}
+</style>
+<div id="app">
+<nav id="nav" aria-label="메뉴"><b>WSC 유니폼<br>번호 만들기</b><div id="mini"></div><span id="tabs"></span><p id="sync"></p></nav>
+<div>
+<header id="top"><button id="club" data-a="switch" aria-label="구단 바꾸기"></button><button class="ic" data-a="undo" id="undo" aria-label="되돌리기"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="ic" data-a="redo" id="redo" aria-label="다시 하기"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button><claude-share></claude-share></header>
+<main>
+<style>
+#v-edit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:var(--gap);align-items:start}
+.left{position:sticky;top:4rem;display:grid;gap:var(--gap);max-height:calc(100dvh - 4.75rem);overflow-y:auto;scrollbar-width:none;border-radius:var(--r)}.right{display:grid;gap:var(--gap)}
+.pv{background:var(--card);border-radius:var(--r);overflow:hidden}
+.game{position:relative;background:var(--stage);--kl:light-dark(#00000026,#ffffff52);isolation:isolate}
+.game.game-bg{color:#fff;--kl:#ffffff66;background:radial-gradient(120% 60% at 78% 118%,#1d1a7a 0,#120f58 42%,transparent 43%),radial-gradient(110% 52% at 12% 116%,#19176b 0,#100d4e 48%,transparent 49%),linear-gradient(#070524,#0f0c4a)}
+.game.grass{color:#fff;--kl:#00000040;background:repeating-linear-gradient(90deg,#4a9a5b 0 3.5rem,#53a464 3.5rem 7rem)}.game.white{color:#17191e;--kl:#00000026;background:#fff}.game.black{color:#fff;--kl:#ffffff66;background:#000}
+.ban{display:flex;align-items:center;gap:.75rem;height:clamp(3rem,7vh,4rem);padding:0 1rem;background:linear-gradient(var(--c) 50%,color-mix(in srgb,var(--c) 79%,#000) 50%);color:var(--t)}
+.ban.flat{background:var(--c)}
+.ban>i{width:1.25rem;height:.875rem;flex:none;border-block:2.5px solid;position:relative}.ban>i::after{content:"";position:absolute;inset:calc(50% - 1.25px) 0 auto;border-top:2.5px solid}
+.ban .crest{height:74%}
+.ban b{font:600 clamp(1.125rem,2.9vh,1.5rem)/1.2 "Noto Sans","Pretendard Variable",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:auto;padding-block:.1em}
+.ban .go{flex:none;font-size:.8125rem;font-weight:600;color:#fff;background:linear-gradient(90deg,#15397f,#060a3a);padding:.4375rem .75rem;border-radius:.3125rem}
+.strip{background:#0000008c;text-align:center;font:600 .875rem/1.4 "Noto Sans","Pretendard Variable",sans-serif;padding:.375rem .5rem;color:#fff}
+.kits{display:grid;grid-template-columns:1fr 1fr;height:clamp(13.5rem,34vh,27rem);padding:1rem .75rem .75rem}.kits.one{grid-template-columns:1fr;padding-bottom:3.75rem}
+.kits button{color:inherit;display:flex;flex-direction:column;align-items:center;gap:.625rem;min-height:0}.kits.half button{justify-content:center}
+.kits svg{flex:1;min-height:0;width:100%}.kits.half svg{flex:0 1 70%}
+.kits span,.sw button{font-size:.875rem;font-weight:600;padding:.25rem .875rem;border-radius:2rem;line-height:1.5;opacity:.7}
+.kits button[aria-pressed=true] span,.sw button[aria-pressed=true]{background:light-dark(#17191e,#f5f6f8);color:light-dark(#fff,#17191e);opacity:1}
+.game-bg .kits button[aria-pressed=true] span,.grass .kits button[aria-pressed=true] span,.black .kits button[aria-pressed=true] span,.game-bg .sw button[aria-pressed=true],.grass .sw button[aria-pressed=true],.black .sw button[aria-pressed=true]{background:#fff;color:#17191e}.white .kits button[aria-pressed=true] span,.white .sw button[aria-pressed=true]{background:#17191e;color:#fff}
+.sw{position:absolute;inset:auto 0 .625rem;display:flex;justify-content:center;gap:.25rem}.sw button{min-height:2.5rem;min-width:4rem}
+#parts{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:.875rem .5rem .75rem;gap:.125rem}
+#parts button{display:grid;justify-items:center;gap:.3125rem;font-size:.8125rem;font-weight:500;color:var(--mute);line-height:1.3;border-radius:.75rem;white-space:nowrap}
+#parts i,.dots button,.grid i{border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:600;letter-spacing:0;box-shadow:inset 0 0 0 1px light-dark(#0000001f,#ffffff2e)}
+#parts i{width:2.5rem;max-width:84%;aspect-ratio:1;font-size:.9375rem}
+#parts button[aria-pressed=true]{color:var(--ink);font-weight:600}#parts button[aria-pressed=true] i{outline:2px solid var(--pi);outline-offset:3px}
+@media(max-width:899px){#v-edit{display:block}.left{display:contents}.right{margin-top:var(--gap)}#codeCard{display:none}.hold{background:var(--bg)}.kits{height:clamp(9.75rem,25vh,17rem);padding:.625rem .5rem .5rem}.kits button{gap:.375rem}.ban{height:2.75rem;gap:.625rem;padding:0 .875rem}.ban b{font-size:1.0625rem}#parts{padding:.75rem .25rem .625rem}#parts i{width:2.375rem}}
+@media(max-width:899px) and (min-height:560px){:root:not([data-loose]) .hold{position:sticky;top:3.5rem;z-index:10}:root:not([data-loose]) .pv{box-shadow:0 .75rem 1rem -.75rem #0000001a}}
+</style>
+<section id="v-edit">
+<div class="left"><div class="hold"><div class="pv"><div id="stage"></div><div id="parts"></div></div></div><div id="codeCard" class="card"></div></div>
+<style>
+.ph{display:flex;align-items:center;gap:.875rem;margin-bottom:1rem}.ph>i{width:2.75rem;height:2.75rem;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px light-dark(#0000001f,#ffffff2e)}.ph>div{flex:1}.ph h2{font-size:1.25rem}.ph p{font-size:.875rem;color:var(--mute);line-height:1.4}
+.hs{display:flex;gap:.25rem;overflow-x:auto;scrollbar-width:none;margin:0 -1.25rem .875rem;padding:3px 1rem}
+.chip{flex:none;min-height:2.25rem;padding:0 .75rem;border-radius:2rem;font-size:.9375rem;font-weight:500;color:var(--mute)}.chip:hover{color:var(--ink)}.chip[aria-pressed=true]{background:var(--pt);color:var(--pi);font-weight:600}
+.act{min-height:2.25rem;padding:0 .875rem;border-radius:2rem;font-size:.875rem;font-weight:500;color:var(--sub);background:var(--in);flex:none}.act:hover{color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:.375rem;padding-bottom:1rem;margin-bottom:.75rem;border-bottom:1px solid var(--line)}
+.sm{display:block;font-size:.8125rem;font-weight:500;color:var(--mute);margin-bottom:.5rem}
+.dots{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.125rem}.dots button{width:2.75rem;height:2.75rem;font-size:.875rem}
+.grid{display:grid;gap:1rem .5rem;grid-template-columns:repeat(auto-fill,minmax(var(--tw,4.5rem),1fr))}.grid[data-t=s]{--tw:3.75rem}.grid[data-t=l]{--tw:6rem}
+.grid button{display:flex;flex-direction:column;align-items:center;gap:.4375rem;font-size:.8125rem;line-height:1.3;color:var(--mute);text-align:center;border-radius:1rem}
+.grid i{width:min(100%,3.25rem);aspect-ratio:1;font-size:1.0625rem}.grid[data-t=s] i{width:2.75rem}.grid[data-t=l] i{width:4.25rem;font-size:1.25rem}
+.grid button[aria-pressed=true]{color:var(--ink);font-weight:600}.grid button[aria-pressed=true] i,.grid button[aria-pressed=true] u{outline:2px solid var(--pi);outline-offset:3px}
+.grid.pt{gap:.875rem .625rem;--tw:6.25rem}.grid.pt[data-t=s]{--tw:5rem}.grid.pt[data-t=l]{--tw:8rem}
+.grid u{width:100%;border-radius:calc(var(--r)*.62);background:var(--in);padding:.625rem .25rem;text-decoration:none;display:block;--kl:light-dark(#00000026,#ffffff52)}.grid u svg{width:100%;height:5.25rem;display:block}.grid[data-t=s] u svg{height:4.25rem}.grid[data-t=l] u svg{height:7rem}.grid strong{font-weight:700;color:var(--ink)}.grid em{font-style:normal;font-size:.8125rem}
+.gh{grid-column:1/-1;font-size:.9375rem;font-weight:600;margin-top:.25rem}
+.ck{display:grid;gap:.5rem;margin-top:.75rem}.ck div{border-radius:calc(var(--r)*.62);padding:.8125rem 1rem;font-size:.9375rem;background:var(--in);display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}.ck span{flex:1 1 12rem}.ck .err{background:var(--redbg);color:var(--red)}.ck .warn{background:var(--orgbg);color:var(--org)}.ck .ok{background:var(--grnbg);color:var(--grn)}
+.ck button{min-height:2.5rem;padding:0 .875rem;border-radius:2rem;background:var(--card);color:var(--ink);font-weight:600;font-size:.875rem}
+@media(min-width:900px){.hs{flex-wrap:wrap;margin-inline:-.75rem;padding-inline:.5rem}.qa{display:none}}
+@media(max-width:899px){.acts{display:none}.grid{--tw:3.375rem;gap:.875rem .25rem}.grid[data-t=s]{--tw:2.875rem}.grid[data-t=l]{--tw:4.75rem}.grid.pt{--tw:5.75rem}.ph{margin-bottom:.625rem}}
+</style>
+<div class="right"><div id="pick" class="card"></div><div id="chk" class="card"></div></div>
+</section>
+<style>
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);align-items:start}.two>div:not(.card),.stack{display:grid;gap:var(--gap)}
+@media(max-width:899px){.two{grid-template-columns:minmax(0,1fr)}}
+.vh{padding:.25rem 0 1.125rem}.vh p{color:var(--mute);margin-top:.25rem}
+.f{display:block;margin-top:1.125rem}.f>span:first-child{display:block;font-size:.875rem;font-weight:500;color:var(--sub);margin-bottom:.375rem}
+.f input,.f select,textarea,.find{width:100%;min-height:3.125rem;border:0;border-radius:calc(var(--r)*.62);background:var(--in);padding:0 1rem;font-size:1.0625rem;font-weight:500;appearance:none}
+.f select{background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-size:5px 5px;background-position:right 1.25rem center,right .9375rem center;background-repeat:no-repeat}
+textarea{padding:.875rem 1rem;min-height:7rem;resize:vertical;font-size:1rem;line-height:1.5}
+.f input:focus,.f select:focus,textarea:focus,.find:focus{outline:0;box-shadow:inset 0 0 0 2px var(--pi)}.f input::placeholder,textarea::placeholder,.find::placeholder{color:var(--mute);font-weight:400}
+.f.bad input,.f.bad select{box-shadow:inset 0 0 0 2px var(--red)}.f small{display:block;font-size:.8125rem;color:var(--mute);margin-top:.375rem}.f.bad small{color:var(--red)}
+.st{display:flex;align-items:center;gap:.75rem;margin-top:.875rem}.st>span:first-child{flex:1}.st b{display:block;font-weight:500}
+.num{display:grid;grid-template-columns:2.75rem 3.5rem 2.75rem;flex:none;background:var(--in);border-radius:2rem;overflow:hidden}.num button{font-size:1.25rem;font-weight:400;min-height:2.75rem;color:var(--sub)}.num input{border:0;background:none;text-align:center;font-weight:600;font-size:1.0625rem;width:100%;padding:0}.num input::placeholder{color:var(--mute);font-weight:400;font-size:.9375rem}.num.bad{box-shadow:inset 0 0 0 2px var(--red)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--in);border-radius:calc(var(--r)*.62);padding:.25rem}.seg button{min-height:2.5rem;border-radius:calc(var(--r)*.62 - .25rem);font-size:.9375rem;font-weight:500;color:var(--mute);padding:.125rem .25rem;line-height:1.25}.seg button[aria-pressed=true]{background:var(--up);color:var(--ink);font-weight:600;box-shadow:0 1px 3px #0000001a}
+.logo{display:flex;gap:1rem;align-items:center;margin-top:1.25rem}.logo .crest{width:4.25rem}.logo>div{display:flex;flex-wrap:wrap;gap:.5rem}
+#infoBan{border-radius:var(--r);overflow:hidden;display:block}
+</style>
+<section id="v-info" hidden></section>
+<style>
+.li{display:flex;align-items:center;gap:.875rem;text-align:left;min-height:4rem;padding:.5rem .625rem;margin-inline:-.625rem;width:calc(100% + 1.25rem);border-radius:calc(var(--r)*.75)}.li:hover{background:var(--in)}.li>button:first-child{display:flex;align-items:center;gap:.875rem;flex:1;text-align:left}.li .tk{display:flex;width:6rem;height:3.75rem;flex:none;background:var(--in);border-radius:1rem;padding:.3125rem .125rem;--kl:light-dark(#00000026,#ffffff52)}.li:hover .tk{background:var(--card)}.li .tk svg{width:50%;height:100%}
+.li b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.li small{display:block;font-size:.875rem;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.li[data-on] b{color:var(--pi)}
+.li .bul{width:2.5rem;height:2.5rem;border-radius:.875rem;background:var(--in);display:grid;place-items:center;flex:none;color:var(--sub)}.li:hover .bul{background:var(--card)}.li>.bul+span{flex:1}.li>.ln:last-child{color:var(--mute);width:1rem;flex:none}
+.li[aria-current=true]{background:var(--in)}.li[aria-current=true] .bul{background:var(--card);color:var(--pi)}
+.find{margin-bottom:.75rem}
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--mute)}
+</style>
+<section id="v-lib" hidden></section>
+<style>
+.kv{display:grid;margin-top:.375rem}.kv div{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:.75rem;padding:.75rem 0;border-top:1px solid var(--line);font-size:.9375rem}.kv div:first-child{border:0}.kv b{font-weight:600}.kv span{color:var(--sub)}.kv code{font-weight:600;color:var(--pi)}
+code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,"Roboto Mono",monospace;letter-spacing:0}
+.ex{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.375rem;margin-top:1rem;text-align:center}.ex div{background:var(--in);border-radius:1rem;padding:.75rem .125rem;font-size:.8125rem;color:var(--sub)}.ex b{display:block;font-size:1.5rem;font-weight:700;color:var(--ink);line-height:1.35}
+a.li{color:inherit;text-decoration:none}
+</style>
+<section id="v-ref" hidden></section>
+<style>
+.pane{display:grid;grid-template-columns:minmax(0,21rem) minmax(0,1fr);gap:var(--gap);align-items:start}
+.sr{padding:.9375rem 0;border-top:1px solid var(--line)}.sr:first-of-type{border:0}.sr:last-child{padding-bottom:0}.sr>.h{display:flex;align-items:center;gap:1rem;width:100%;text-align:left}.sr .h>span{flex:1}.sr b{display:block;font-weight:500}.sr small{display:block;font-size:.875rem;color:var(--mute);line-height:1.45}.sr .seg,.sr .acc,.sr .f{margin-top:.625rem}
+.tg{width:3.125rem;height:1.875rem;border-radius:2rem;background:light-dark(#d3d8df,#454751);flex:none;position:relative;transition:background .2s}.tg::after{content:"";position:absolute;width:1.5rem;height:1.5rem;border-radius:50%;background:#fff;top:.1875rem;left:.1875rem;transition:transform .2s;box-shadow:0 1px 3px #0003}[aria-checked=true] .tg{background:var(--pri)}[aria-checked=true] .tg::after{transform:translateX(1.25rem)}:root[data-accent=mono] [aria-checked=true] .tg::after{background:var(--on)}
+.acc{display:flex;gap:.875rem;flex-wrap:wrap;padding:.25rem}.acc button{width:2.5rem;height:2.5rem;border-radius:50%}.acc button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:3px}
+.keys{display:grid;gap:.75rem;padding-top:.875rem;border-top:1px solid var(--line);margin-top:.875rem;font-size:.9375rem}.keys div{display:flex;justify-content:space-between;gap:1rem;color:var(--sub);align-items:center}kbd{font:600 .8125rem/1 inherit;background:var(--in);padding:.4375rem .5625rem;border-radius:.5rem;color:var(--ink);white-space:nowrap}
+.back{display:flex;align-items:center;gap:.25rem;min-height:2.75rem;font-weight:500;color:var(--mute);margin-bottom:.25rem}
+@media(max-width:899px){.pane{grid-template-columns:minmax(0,1fr)}}@media(min-width:900px){.back{display:none}}
+</style>
+<section id="v-set" hidden></section>
+</main></div></div>
+<style>
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(30rem,calc(100vw - 2rem));max-height:min(44rem,88dvh);border-radius:calc(var(--r)*1.15);overflow:hidden;box-shadow:0 1.5rem 4rem #0003}dialog::backdrop{background:#0008;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+dialog[open]{display:flex;flex-direction:column;animation:pop .22s cubic-bezier(.2,.9,.3,1)}@keyframes pop{from{opacity:0;transform:translateY(.75rem) scale(.98)}}
+.dh{display:flex;align-items:center;padding:1rem .75rem .25rem 1.5rem}.dh h2{flex:1;font-size:1.25rem}.db{overflow-y:auto;padding:.5rem 1.5rem 1.5rem;overscroll-behavior:contain}
+#ask{width:min(21rem,calc(100vw - 2.5rem));padding:1.5rem}#ask p{color:var(--sub);margin:.5rem 0 1.25rem}
+@media(max-width:899px){#sheet{margin:auto auto calc(.75rem + env(safe-area-inset-bottom,0px));width:calc(100vw - 1.5rem);max-width:none;max-height:84dvh;border-radius:1.875rem}#sheet[open]{animation:up .32s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{transform:translateY(110%)}}.dh{padding-top:.25rem}.grab{display:block!important}}
+.grab{display:none;padding:.625rem 0 .25rem;touch-action:none}.grab::before{content:"";display:block;width:2.25rem;height:.25rem;border-radius:1rem;background:light-dark(#d5d9df,#454751);margin:auto}
+.code{background:var(--in);border-radius:calc(var(--r)*.62);padding:.875rem 1rem;margin:.75rem 0;overflow:auto;max-height:15rem}.code pre{margin:0;font-size:.875rem;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}.code pre b{color:var(--pi);font-weight:600}
+#codeCard .code{max-height:9rem}
+details summary{min-height:2.75rem;display:flex;align-items:center;font-weight:500;font-size:.9375rem;color:var(--mute);cursor:pointer;list-style:none;margin-bottom:-.5rem}summary::-webkit-details-marker{display:none}summary::after{content:"";width:.4375rem;height:.4375rem;border:solid;border-width:0 1.75px 1.75px 0;transform:rotate(45deg);margin-left:.625rem;margin-top:-.25rem}details[open] summary::after{transform:rotate(225deg);margin-top:.25rem}
+#toast{position:fixed;inset:auto auto 10rem 50%;translate:-50% 0;z-index:99;background:light-dark(#22252bf2,#f0f1f4);color:light-dark(#fff,#17191e);font-weight:500;font-size:.9375rem;padding:.8125rem 1.25rem;border-radius:2rem;opacity:0;transform:translateY(.75rem);transition:.22s;pointer-events:none;max-width:calc(100vw - 2rem);width:max-content;text-align:center;margin:0;border:0}#toast.on{opacity:1;transform:none}
+@media(min-width:900px){#toast{bottom:2rem}}
+</style>
+<dialog id="sheet" aria-labelledby="sheetT"><div class="grab"></div><div class="dh"><h2 id="sheetT"></h2><button class="ic" data-a="close" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="db" id="sheetB"></div></dialog>
+<dialog id="ask"></dialog>
+<p id="toast" role="status" popover="manual"></p>
+<input type="file" id="logoFile" accept="image/png,image/webp,image/jpeg,image/svg+xml" hidden>
+<script>
+{
+/* ───────── 게임 데이터 (DataPackStudio Reference: 색 37개, 무늬 20종) ───────── */
+const C='ffaa00 호박색|000000 검정|00133c 아주 진한 남색|001b6a 남색|0031a4 진한 파랑|0053dd 파랑|6ac4ff 하늘색|804000 갈색|462814 진한 갈색|309dd8 진한 하늘색|056161 진한 청록|87d0f7 연한 하늘색|e3c764 금색|008030 초록|005a2d 진한 초록|008888 청록|46cd32 밝은 연두|0a2814 아주 진한 초록|808080 회색|707090 푸른 회색|c6c6c6 연한 회색|323232 진한 회색|ff7000 주황|e08000 진한 주황|ff9595 연분홍|620054 진한 자주|400040 진한 보라|6f0023 와인색|bc58bc 연보라|ff0000 빨강|c40000 진한 빨강|9a0000 검붉은색|ff8eff 밝은 분홍|ffffff 흰색|ffff2b 밝은 노랑|ffd000 진한 노랑|e1e1e1 아주 연한 회색'.split('|').map(s=>['#'+s.slice(0,6),s.slice(7)]);
+const P=['단색','단색, 양말 줄 없음','세로줄','대각선 줄 ↘','대각선 줄 ↙','가운데 세로줄','V자','가운데 굵은 줄','가로줄 여러 개','가로 굵은 줄','양쪽 소매','왼쪽 소매만','좌우 반반','체크','네 조각','가로 굵은 줄 하나','위아래 비스듬히','얇은 세로줄 하나','대각선 반반','단색, 옆줄 있음'];
+const FAM=[['빨강',[30,31,32,28]],['분홍·보라',[25,33,29,26,27]],['노랑·주황',[35,36,1,24,23,13]],['갈색',[8,9]],['초록',[17,14,15,18,16,11]],['파랑',[12,7,10,6,5,4,3,20]],['흰·검·회색',[34,37,21,19,22,2]]];
+const TAC=['3-4-3','3-5-2','4-2-4','4-3-3','4-4-2','4-5-1','5-2-3','5-3-2','5-4-1','3-3-4','6-3-1','4-4-2 (수비형)','3-2-4-1','3-3-1-3','4-2-3-1','3-2-3-2'];
+const L=['무늬','상의 색 1','상의 색 2','하의','양말','글씨 색','바탕색'],LS=['무늬','상의 1','상의 2','하의','양말','글씨','바탕'];
+const N=['홈','원정'],KK=['homeKit','awayKit'],TK=['textColors','altTextColors'];
+const DOC='https://www.monkeyibrowstudios.com/datapackstudio/';
+
+const $=i=>document.getElementById(i),hex=n=>C[n-1][0],cn=n=>C[n-1][1],root=document.documentElement;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const lum=n=>{const[r,g,b]=rgb(hex(n)).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
+const cr=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const inkOn=n=>lum(n)>.32?'#191f28':'#fff';
+const lab=n=>{const f=v=>v>.008856?Math.cbrt(v):7.787*v+16/116,[r,g,b]=rgb(hex(n)).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4),x=f((.4124*r+.3576*g+.1805*b)/.9505),y=f(.2126*r+.7152*g+.0722*b),z=f((.0193*r+.1192*g+.9505*b)/1.089);return[116*y-16,500*(x-y),200*(y-z)]};
+const dist=(a,b)=>Math.hypot(...lab(a).map((v,i)=>v-lab(b)[i]));
+
+/* ───────── 설정 ───────── */
+const D={mode:'system',accent:'blue',font:'m',round:'m',dense:false,motion:true,sharp:false,
+ bg:'clean',layout:'both',tone:true,outline:false,body:true,full:true,stick:true,hud:true,
+ label:'both',order:'num',tile:'m',hexs:false,fam:true,recent:true,next:false,link:false,
+ shape:'one',indent:2,what:'step',ref:'id',banner:true,comment:false,steps:false,explain:false,
+ country:'KOR',startId:'90000',autoId:true,group:'',base:'white',
+ cText:true,cRule:true,cSame:true,cInfo:true,ask:true,keys:true};
+const seg=(k,l,d,o)=>({k,l,d,ty:'seg',o}),tg=(k,l,d)=>({k,l,d,ty:'tg'}),tx=(k,l,d,x={})=>({k,l,d,ty:'tx',...x});
+const SET=[
+ ['화면',[seg('mode','화면 모드','시스템을 고르면 휴대폰이나 컴퓨터 설정을 따라가요.',[['system','시스템'],['light','라이트'],['dark','다크']]),
+  {k:'accent',l:'강조 색',d:'버튼과 선택 표시에 쓰는 색이에요.',ty:'acc'},
+  seg('font','글자 크기','',[['s','작게'],['m','보통'],['l','크게'],['xl','더 크게']]),
+  seg('round','모서리 모양','',[['s','각지게'],['m','보통'],['l','둥글게']]),
+  tg('dense','촘촘하게 보기','카드 사이 간격을 줄여 한 화면에 더 많이 보여줘요.'),
+  tg('sharp','글자 선명하게','옅은 회색 글자와 선을 더 진하게 바꿔요.'),
+  tg('motion','움직임 효과','창이 열리거나 토스트가 뜰 때 움직여요.')]],
+ ['미리보기',[seg('bg','배경','',[['clean','깔끔'],['game','게임'],['grass','잔디'],['white','흰색'],['black','검정']]),
+  seg('layout','유니폼 보기','하나만 고르면 지금 꾸미는 유니폼을 크게 보여줘요.',[['both','홈·원정 둘 다'],['one','하나만 크게']]),
+  tg('full','하의와 양말까지 보기','끄면 상의만 크게 보여줘요.'),
+  tg('body','팔과 다리 보기','게임처럼 선수 몸에 입혀서 보여줘요.'),
+  tg('outline','흰 테두리','스티커처럼 하얀 테두리를 둘러요. 어두운 배경에서 잘 보여요.'),
+  tg('tone','배너 두 톤','게임처럼 배너 아래쪽 절반을 조금 어둡게 그려요.'),
+  tg('hud','게임 버튼 같이 보기','배너에 메뉴와 계속하기 버튼을 함께 그려요.'),
+  tg('stick','스크롤해도 미리보기 고정','휴대폰에서 색을 고르는 동안 미리보기가 위에 붙어 있어요.')]],
+ ['색 고르기',[seg('label','색 칸에 보일 것','',[['both','번호와 이름'],['num','번호만'],['name','이름만']]),
+  seg('order','색 순서','',[['num','번호 순서'],['fam','비슷한 색끼리']]),
+  seg('tile','칸 크기','색 칸과 무늬 칸에 같이 적용돼요.',[['s','작게'],['m','보통'],['l','크게']]),
+  tg('hexs','색 코드 보기','#ff0000 같은 색 코드를 이름 아래에 보여줘요.'),
+  tg('fam','색 계열 버튼','빨강, 파랑처럼 계열만 골라 볼 수 있어요.'),
+  tg('recent','최근에 쓴 색','방금 쓴 색 6개를 맨 위에 모아둬요.'),
+  tg('next','고르면 다음 칸으로','무늬, 상의 1, 상의 2 순서로 저절로 넘어가요. 여러 구단을 빨리 만들 때 편해요.'),
+  tg('link','배너 바탕을 상의 색 1에 맞추기','상의 색 1을 바꾸면 배너 바탕색도 같은 색으로 따라가요.')]],
+ ['코드',[seg('what','복사 버튼이 복사할 것','',[['step','구단 코드'],['nums','번호만']]),
+  seg('shape','코드 모양','',[['one','한 줄'],['multi','여러 줄']]),
+  seg('indent','들여쓰기','여러 줄일 때 앞을 몇 칸 띄울지 정해요.',[[2,'2칸'],[4,'4칸']]),
+  seg('ref','고칠 구단을 부르는 방법','ID가 비어 있으면 이름으로, 이름이 비어 있으면 ID로 써요.',[['id','구단 ID'],['name','나라 / 이름']]),
+  tg('banner','배너 색도 넣기','textColors와 altTextColors 줄을 같이 넣어요.'),
+  tg('steps','맨 위에 steps: 넣기','팩 파일의 steps: 아래에 붙여넣을 때는 꺼두세요.'),
+  tg('comment','코드 안에 설명 달기','# 뒤에 뜻을 적어요. 게임에는 영향을 주지 않아요.'),
+  tg('explain','줄마다 뜻풀이 펼쳐두기','코드 아래에 각 줄이 무슨 뜻인지 보여줘요.')]],
+ ['새 구단 기본값',[tx('country','나라 코드','세 글자 코드예요. 한국은 KOR이에요.',{max:12,up:1}),
+  tg('autoId','새 구단 ID 자동으로 넣기','보관함에 없는 다음 번호를 골라줘요.'),
+  tx('startId','시작 ID','새로 만드는 구단은 90000번부터 쓸 수 있어요.',{num:1}),
+  tx('group','분류','K3리그처럼 적어두면 새 구단에 자동으로 붙어요.',{max:20}),
+  seg('base','처음 유니폼','',[['white','흰색 유니폼'],['copy','지금 구단과 같게']])]],
+ ['점검',[tg('cText','팀 이름이 잘 보이는지','글씨와 바탕이 비슷하면 알려줘요.'),
+  tg('cRule','서버 색상 경고','경고가 나올 수 있는 배너 색을 미리 알려줘요.'),
+  tg('cSame','홈과 원정이 비슷한지','상의 색이 너무 가까우면 알려줘요.'),
+  tg('cInfo','빠진 정보와 범위','꼭 필요한 항목과 숫자 범위를 확인해요.'),
+  tg('ask','지우기 전에 물어보기','')]],
+ ['키보드 단축키',[tg('keys','단축키 쓰기','글자를 적는 중에는 작동하지 않아요.')]]];
+const KEYS=[['되돌리기 / 다시 하기','Ctrl Z / Ctrl Y'],['홈 / 원정','H / A'],['무늬부터 바탕까지','1 ~ 7'],['복사','C'],['코드 크게 보기','E'],['화면 밝기 바꾸기','D'],['메뉴 이동','Alt 1 ~ 5']];
+
+/* ───────── 구단 자료 ───────── */
+const newId=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const TXT={cid:10,country:12,state:40,newName:60,rating:3,ratingDF:3,ratingMF:3,ratingFW:3,youth:3,training:3,founded:4,tactic:2,reputation:12,budget:14,league:60,bTeamOf:60,like:60,stType:3,stId:10,stSeats:7,stLat:12,stLong:12,stName:60,group:20,memo:400};
+const okK=a=>Array.isArray(a)&&a.length===5&&a.every(Number.isInteger)&&a[0]>=0&&a[0]<20&&a.slice(1).every(n=>n>0&&n<38);
+const okB=a=>Array.isArray(a)&&a.length===2&&a.every(n=>Number.isInteger(n)&&n>0&&n<38);
+const okLogo=s=>typeof s==='string'&&s.length<60000&&/^data:image\/(png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
+const clean=c=>{if(!c||typeof c!=='object')return null;const o={id:/^[\w-]{2,40}$/.test(c.id)?c.id:newId(),mode:c.mode==='add'?'add':'set',name:String(c.name??'').slice(0,60),
+  k:Array.isArray(c.k)&&c.k.length===2&&c.k.every(okK)?c.k.map(a=>[...a]):[[0,34,34,34,34],[0,2,2,2,2]],b:Array.isArray(c.b)&&c.b.length===2&&c.b.every(okB)?c.b.map(a=>[...a]):[[2,34],[34,2]],t:+c.t||0};
+  for(const k in TXT)o[k]=c[k]==null?'':String(c[k]).slice(0,TXT[k]);if(okLogo(c.logo))o.logo=c.logo;if(c.sample)o.sample=1;if(c.synced)o.synced=1;return o};
+const LSK='wsc-kit-app-2';
+let A,H={},view='edit',ref='색',fam='',q='',grp='',sort='new',shown=40,setq='',sec=-1,codeTab='step',uid=0,logoBlob={},cloud={s:'local'},dl=null;
+const cur=()=>A.clubs[A.cur],nm=c=>c.name.trim()||(c.cid?'구단 '+c.cid:'이름 없는 구단');
+const store=()=>{try{localStorage.setItem(LSK,JSON.stringify(A))}catch(e){}};
+function boot(d){let s=d&&d.A,old=d&&d.S;
+  if(!s)try{s=JSON.parse(localStorage.getItem(LSK))}catch(e){}
+  if(!s&&!old)try{old=JSON.parse(localStorage.getItem('wsc-kit'))}catch(e){}
+  A={clubs:{},cur:'',side:0,part:1,recent:[],set:{...D}};
+  if(s&&s.clubs){for(const c of Object.values(s.clubs)){const o=clean(c);if(o)A.clubs[o.id]=o}
+    A.cur=s.cur;A.side=s.side===1?1:0;A.part=s.part>=0&&s.part<7?s.part|0:1;A.recent=(Array.isArray(s.recent)?s.recent:[]).filter(n=>n>0&&n<38).slice(0,6);
+    for(const k in D)if(s.set&&typeof s.set[k]===typeof D[k])A.set[k]=s.set[k]}
+  if(!Object.keys(A.clubs).length){const base={id:'cfirst',name:'Changwon',country:'KOR',k:[[2,30,2,2,2],[5,34,16,34,34]],b:[[34,2],[16,34]],sample:1};
+    if(old&&Array.isArray(old.k)){const m=clean({...base,name:old.n??base.name,k:old.k,b:old.b});if(JSON.stringify([m.k,m.b,m.name])!==JSON.stringify([base.k,base.b,base.name])){delete m.sample;m.t=1}A.clubs[m.id]=m}
+    else A.clubs.cfirst=clean(base)}
+  if(!A.clubs[A.cur])A.cur=Object.keys(A.clubs)[0];
+  if(d&&['edit','info','lib','ref','set'].includes(d.view))view=d.view;
+  look();go(view,1);sync()}
+
+/* ───────── 계정 저장 (폰과 컴퓨터에서 같은 보관함) ───────── */
+let col=null,dirty=new Set(),gone=new Set(),busy=false,timer=0,first=true;
+const say=(s)=>{cloud.s=s;$('sync').textContent={local:'이 기기에만 저장돼요',wait:'보관함을 불러오는 중이에요',ok:'계정에 저장됐어요. 휴대폰과 컴퓨터에서 같이 보여요',save:'저장하는 중이에요',err:'계정에 저장하지 못했어요. 이 기기에는 저장됐어요'}[s];const e=$('syncRow');if(e)e.textContent=$('sync').textContent};
+async function sync(){say('local');try{if(!window.claude?.use)return;const db=await claude.use('db'),u=await claude.use('user'),id=u&&await u.id();if(!db||!id)return;
+    col=db.collection('data/users/'+id);say('wait');const to=setTimeout(()=>{if(cloud.s==='wait')say('err')},10000);
+    col.onSnapshot(sn=>{const sure=!sn.metadata.fromCache;if(sure)clearTimeout(to);let ch=false,mine=false;const seen=new Set();
+      for(const x of sn.docs){const r=clean({...x.data(),id:x.id});if(!r||gone.has(r.id))continue;seen.add(r.id);const l=A.clubs[r.id];
+        if(!l||(r.t>l.t&&!dirty.has(r.id))){r.synced=1;delete r.sample;A.clubs[r.id]=r;ch=true;if(r.id===A.cur)mine=true}else if(!l.synced){l.synced=1}}
+      if(sure){for(const c of Object.values(A.clubs))if(!seen.has(c.id)&&!sn.metadata.hasPendingWrites){if(c.synced&&!dirty.has(c.id)){delete A.clubs[c.id];ch=true;if(c.id===A.cur)mine=true}else if(!c.synced&&!c.sample&&first)dirty.add(c.id)}
+        const real=Object.values(A.clubs).filter(c=>!c.sample);if(first&&real.length)for(const c of Object.values(A.clubs))if(c.sample){delete A.clubs[c.id];ch=true;if(c.id===A.cur)mine=true}
+        first=false;if(!Object.keys(A.clubs).length)A.clubs.cfirst=clean({id:'cfirst',name:'Changwon',country:'KOR',k:[[2,30,2,2,2],[5,34,16,34,34]],b:[[34,2],[16,34]],sample:1});
+        if(!A.clubs[A.cur]){A.cur=list('new')[0].id;mine=true}
+        if(dirty.size)flush();else if(!busy)say('ok')}
+      if(ch){store();const typing=document.activeElement?.closest('input,textarea,select');if(mine&&!typing)go(view,1);else if(view==='lib'&&!typing)lib();else top()}
+    },()=>{clearTimeout(to);col=null;say('err')})}catch(e){say('err')}}
+async function flush(){if(!col||first||busy)return;busy=true;say('save');let bad=false;
+  while(dirty.size||gone.size){const g=[...gone][0],i=g||[...dirty][0];
+    try{if(g){await col.doc(g).delete();gone.delete(g)}else{dirty.delete(i);const c=A.clubs[i];if(c){const{synced,sample,...o}=c;await col.doc(i).set(JSON.parse(JSON.stringify(o)));if(A.clubs[i])A.clubs[i].synced=1}}}
+    catch(e){bad=true;if(!g)dirty.add(i);break}}
+  busy=false;store();say(bad?'err':'ok');if(bad)setTimeout(()=>(dirty.size||gone.size)&&flush(),15000)}
+const touch=(c=cur())=>{c.t=Date.now();delete c.sample;dirty.add(c.id);store();clearTimeout(timer);timer=setTimeout(flush,900)};
+const drop=i=>{const c=A.clubs[i];delete A.clubs[i];dirty.delete(i);if(c?.synced&&col)gone.add(i);if(!Object.keys(A.clubs).length){const n=make();A.clubs[n.id]=n}if(!A.clubs[A.cur])A.cur=list('new')[0].id;store();clearTimeout(timer);timer=setTimeout(flush,300)};
+const nextId=()=>{const used=new Set(Object.values(A.clubs).map(c=>+c.cid));let n=Math.max(90000,parseInt(A.set.startId)||90000);while(used.has(n))n++;return String(n)};
+const make=(x={})=>{const s=A.set,c=A.cur&&cur();return clean({id:newId(),mode:'add',name:'',country:s.country,cid:s.autoId?nextId():'',group:s.group,...(s.base==='copy'&&c?{k:c.k,b:c.b}:{}),t:Date.now(),...x})};
+const list=(o=sort)=>Object.values(A.clubs).sort(o==='name'?(a,b)=>a.name.localeCompare(b.name,'ko'):o==='cid'?(a,b)=>(+a.cid||9e9)-(+b.cid||9e9):(a,b)=>b.t-a.t);
+
+/* ───────── 유니폼 그림 ───────── */
+/* 비율과 무늬 위치는 DP 에디터의 유니폼 미리보기에 맞춤. 294×338 좌표, 가운데 x=149 */
+const TO='M70 24C92 13 118 8 149 8S206 13 228 24V130C216 149 186 156 149 156S82 149 70 130Z',SLV='M71 23.500L27 46C15 52 12 66 21 77C29 86 42 86 53 79L71 69Z',ARM='M18 70L9 125C0 131-1 147 7 155C15 164 28 168 33.500 165C37 162 34 158 31.500 155.500C28 151 29.500 144 34 143C38 143.500 38 149 41 152.500C45 154 47 151 46 147C45 135 41 129 34 124L53 78Z',SHO='M70 118V188C77 200 89 206 104 206S131 200 137 189V183Q149 181 161 183V189C167 200 180 206 194 206S221 200 228 188V118Z',LEG='M78 192H131V219C127 234 82 234 78 219Z',SOC='M73 222C73 215 75 212 78 210V219C82 234 127 234 131 219V210C133 212 134.500 215 134 222L126 284C123 299 85 299 81 284Z',CUF='M73 222C73 215 75 212 78 210V219C82 234 127 234 131 219V210C133 212 134.500 215 134 222L133.500 227C122 245 85 245 73.500 227Z',BND='M76.500 252Q103 277 130.500 257L129.500 265Q103 282 77.500 262Z',BOO='M78 280C71 287 69 298 70 304C71 318 82 328 103 332C110 331 114 326 118 318C123 308 126 296 124.500 289L125 285C121 299 86 300 80 283Z';
+const MIR='transform="matrix(-1 0 0 1 298 0)"',light=h=>'#'+rgb(h).map(v=>Math.round(v+(255-v)/2).toString(16).padStart(2,'0')).join('');
+function kit([p,c1,c2,c3,c4],o=A.set){
+  const a=hex(c1),b=hex(c2),sh=hex(c3),so=hex(c4),id='k'+uid++,f=(d,c=b)=>`<path d="${d}" fill="${c}"/>`,hoop=(e1,m1,e2,m2)=>f(`M70 ${e1}Q149 ${2*m1-e1} 228 ${e1}V${e2}Q149 ${2*m2-e2} 70 ${e2}Z`),col=(x,w)=>f(`M${x} 0h${w}V170h-${w}Z`);
+  let l=a,q=a,m='',sl='';
+  if(p===2){l=q=b;const y='M106 0V170H86V60L70 69V0Z';sl=f('M14 60L70 31Q88 23 107 19V34Q90 37 74 45L20 75Z',a);m=col(122,18)+col(157,18)+f(y)+`<g ${MIR}>${f(y)+sl}</g>`+sl}
+  if(p===3)m=f('M76 21L95 9L232 112V133Z');
+  if(p===4)m=f('M222 21L203 9L66 112V133Z');
+  if(p===5)m=col(124,52);
+  if(p===6)m=f('M70 24L150 58L228 24V52L150 81L70 52Z');
+  if(p===7)m=col(111,78);
+  if(p===8)m=hoop(30,43,45,58)+hoop(67,80,82,96)+hoop(103,117,120,133);
+  if(p===9||p===15)m=hoop(64,73,100,116);
+  if(p===10)l=q=b;
+  if(p===11)l=b;
+  if(p===12){l=b;m=f('M60 0H148.500L150 170H60Z')}
+  if(p===13){l=q=b;for(let i=0;i<7;i++)for(let k=0;k<7;k++)if((i+k)%2)m+=f(`M${70.500+i*24.300} ${8.500+k*24.300}h24.600v24.600h-24.600Z`)}
+  if(p===14){q=b;m=f('M149.500 0H240V80Q190 90 149.500 82ZM60 81Q110 93 149.500 82L148.500 170H60Z')}
+  if(p===16){l=q=b;m=f('M60 0H240V133.600L60 64Z')}
+  if(p===17)m=col(167,17);
+  if(p===18){l=b;m=f('M60 0H74L228 129V170H60Z')}
+  const trim=p===0||p===19?b:p===2||p===13?(a===so?b:a):[8,9,10,11,15].includes(p)?(b===so?a:b):0,side=p===19?b:p<2||p===13?light(a):0,skin='#fda671',half=!o.full;
+  const lg=`${f(BOO,'#3b3b3d')}<path d="M91 299L103.500 303.500M89.500 307.500L102 312" stroke="#1d1d1f" stroke-width="4.600" stroke-linecap="round"/>${o.body?f(LEG,skin):f('M78 206C80 202 129 202 131 206V219C127 234 82 234 78 219Z','#00000059')}${f(SOC,so)}${trim?f(CUF,trim)+f(BND,trim):''}`,ar=o.body?f(ARM,skin):'';
+  const ot=o.outline?'stroke="#fff" stroke-width="9"':'style="stroke:var(--kl)" stroke-width="2.600"',out=(half?[SLV]:[SLV,o.body?ARM:'',SOC,BOO,o.body?LEG:'']).filter(Boolean).map(d=>`<path d="${d}"/>`).join('');
+  return `<svg viewBox="${half?'4 0 290 164':'-8 2 314 336'}" aria-hidden="true"><defs><clipPath id="${id}"><path d="${TO}"/></clipPath><clipPath id="${id}s"><path d="${SHO}"/></clipPath><clipPath id="${id}l"><path d="${SLV}"/></clipPath></defs>
+  <g fill="none" ${ot} stroke-linejoin="round"><path d="${TO}"/>${half?'':`<path d="${SHO}"/>`}<g>${out}</g><g ${MIR}>${out}</g></g>
+  ${half?'':`${lg}<g ${MIR}>${lg}</g>${f(SHO,sh)}${side?`<path clip-path="url(#${id}s)" d="M70 110h11v100h-11ZM217 110h11v100h-11Z" fill="${side}"/>`:''}${ar}<g ${MIR}>${ar}</g>`}
+  <g clip-path="url(#${id})">${f('M60 0H240V170H60Z',a)}${m}</g>${f(SLV,l)}${sl?`<g clip-path="url(#${id}l)">${sl}</g>`:''}<g ${MIR}>${f(SLV,q)}${sl?`<g clip-path="url(#${id}l)">${sl}</g>`:''}</g></svg>`}
+const TH={full:true,body:true,outline:false};
+const crest=c=>`<span class="crest">${c.logo?`<img src="${c.logo}" alt="">`:`<svg viewBox="0 0 40 44" aria-hidden="true"><path d="M3 5Q20 -1 37 5V22Q36 36 20 43Q4 36 3 22Z" fill="${hex(c.k[0][1])}" stroke="#191f28" stroke-width="2"/><path d="M20 2.500Q29 2 37 5V22Q36 36 20 43Z" fill="${hex(c.k[0][2])}" opacity=".95"/><path d="M3 5Q20 -1 37 5V22Q36 36 20 43Q4 36 3 22Z" fill="none" stroke="#191f28" stroke-width="2"/></svg>`}</span>`;
+const banner=(c,i)=>`<div class="ban${A.set.tone?'':' flat'}" style="--c:${hex(c.b[i][1])};--t:${hex(c.b[i][0])}">${A.set.hud?'<i></i>':''}${crest(c)}<b>${esc(c.name||'팀 이름')}</b>${A.set.hud?'<span class="go">계속하기 ▶</span>':''}</div>`;
+
+/* ───────── 점검 ───────── */
+const F={cid:c=>c.mode==='add'?[90000,2e9,'새 구단 ID는 90000 이상이어야 해요']:[2,2e9,'구단 ID는 2 이상인 숫자예요'],rating:c=>c.mode==='add'?[38,99,'새 구단 전력은 38부터 99까지예요']:[1,99,'전력은 1부터 99까지예요'],ratingDF:()=>[1,99,'수비는 1부터 99까지예요'],ratingMF:()=>[1,99,'미드필드는 1부터 99까지예요'],ratingFW:()=>[1,99,'공격은 1부터 99까지예요'],youth:()=>[1,20,'유스는 1부터 20까지예요'],training:()=>[1,20,'훈련은 1부터 20까지예요'],founded:()=>[1800,2100,'창단 연도는 네 자리 숫자로 적어주세요'],reputation:()=>[0,1e12,'평판은 숫자로 적어주세요'],budget:()=>[0,1e14,'예산은 쉼표 없이 숫자로 적어주세요'],stId:()=>[1,2e9,'경기장 ID는 숫자예요'],stSeats:()=>[0,200000,'좌석은 0부터 200000까지예요'],stLat:()=>[-90,90,'위도는 -90부터 90까지예요'],stLong:()=>[-180,180,'경도는 -180부터 180까지예요']};
+const REAL=['stLat','stLong','reputation','budget'];
+const badF=(c,k)=>{const v=c[k]?.trim();if(!v||!F[k])return'';const[a,b,m]=F[k](c);return(REAL.includes(k)?/^-?\d+(\.\d+)?$/:/^\d+$/).test(v)&&+v>=a&&+v<=b?'':m};
+const badC=c=>c.country&&!/^([A-Za-z]{3}|\d{1,4})$/.test(c.country.trim())?'KOR 같은 세 글자 코드나 나라 번호로 적어주세요':'';
+function check(c){const s=A.set,o=[];
+  c.b.forEach((b,i)=>{const k=c.k[i];
+    if(s.cText){if(b[0]===b[1])o.push(['err',`${N[i]} 배너의 글씨와 바탕이 같은 색이라 팀 이름이 안 보여요.`,`fixText:${i}`,'글씨 색 바꾸기']);else if(cr(b[0],b[1])<2.4)o.push(['warn',`${N[i]} 배너 글씨가 바탕과 비슷해서 읽기 어려워요. 서버 검사에서도 색상 경고가 나올 수 있어요.`,`fixText:${i}`,'글씨 색 바꾸기'])}
+    if(s.cRule&&b[1]!==k[1])o.push(['info',`${N[i]} 배너 바탕(${b[1]})이 상의 색 1(${k[1]})과 달라요. 서버 검사에서 색상 경고가 나올 수 있지만, 경고라서 그대로 보내도 돼요.`,`fixBack:${i}`,'상의 색에 맞추기'])});
+  if(s.cSame&&dist(c.k[0][1],c.k[1][1])<22)o.push(['warn','홈과 원정 상의 색이 거의 같아요. 경기에서 구분하기 어려울 수 있어요.']);
+  if(s.cInfo){if(c.mode==='add'){if(!c.name.trim())o.push(['err','새 구단은 이름이 꼭 있어야 해요.','go:info','적으러 가기']);if(!c.country.trim())o.push(['err','새 구단은 나라 코드가 꼭 있어야 해요.','go:info','적으러 가기']);if(!c.rating.trim())o.push(['err','새 구단은 전력 숫자가 꼭 있어야 해요.','go:info','적으러 가기']);if(/^BRA$/i.test(c.country)&&!c.state.trim())o.push(['err','브라질 구단은 주(state)가 꼭 있어야 해요.','go:info','적으러 가기'])}
+    else if(!c.cid.trim()&&!c.name.trim())o.push(['err','고칠 구단의 ID나 이름을 적어주세요.','go:info','적으러 가기']);
+    for(const k in F){if(k.startsWith('st')&&k!=='stId'&&(c.mode!=='add'||c.stType!=='new'))continue;const m=badF(c,k);if(m)o.push(['err',m+'.','go:info','고치러 가기'])}if(badC(c))o.push(['err',badC(c)+'.','go:info','고치러 가기'])}
+  return o}
+
+/* ───────── 코드 만들기 ───────── */
+const Q=s=>{s=s.trim();return/^[A-Za-z가-힣][^:#"'{}\[\],&*!|>%@`\\\n]*$/.test(s)&&!/^(true|false|null|yes|no|on|off|y|n)$/i.test(s)?s:/^\d+$/.test(s)?s:JSON.stringify(s)};
+const QN=s=>/^\s*\d/.test(s)?JSON.stringify(s.trim()):Q(s);
+const kd=k=>`무늬 ${k[0]}(${P[k[0]]}), 상의 ${cn(k[1])}·${cn(k[2])}, 하의 ${cn(k[3])}, 양말 ${cn(k[4])}`;
+function rows(c){const s=A.set,o=[],n=(k,m)=>{if(c[k]?.trim()&&!badF(c,k))o.push([k,c[k].trim(),m])},t=(k,m)=>{if(c[k]?.trim())o.push([k,Q(c[k]),m])},NM=c.name.trim();
+  if(c.mode==='add'){n('cid','새 구단 번호');if(o[0])o[0][0]='id';if(c.country.trim()&&!badC(c))o.push(['country',Q(c.country.toUpperCase()),'나라 코드']);if(/^BRA$/i.test(c.country))t('state','주 이름');if(NM)o.push(['name',QN(NM),'게임에 나오는 구단 이름'])}
+  else{const byN=NM?Q((c.country.trim()&&!badC(c)?c.country.trim().toUpperCase()+' / ':'')+NM):'',byI=c.cid.trim()&&!badF(c,'cid')?c.cid.trim():'';o.push(['club',(s.ref==='name'?byN||byI:byI||byN)||'구단이름','고칠 구단']);if(c.newName.trim())o.push(['name',QN(c.newName),'게임에서 바꿔 보여줄 이름'])}
+  n('rating','전체 전력');n('ratingDF','수비');n('ratingMF','미드필드');n('ratingFW','공격');n('youth','유스 수준');n('training','훈련 수준');n('founded','창단 연도');if(+c.tactic>0&&+c.tactic<17)o.push(['tactic',String(+c.tactic),'전술 '+TAC[c.tactic-1]]);n('reputation','평판');n('budget','이적 예산');
+  if(c.mode==='add'&&c.stType==='new'){const m=[['seats','stSeats'],['lat','stLat'],['long','stLong']].filter(([,k])=>c[k].trim()&&!badF(c,k)).map(([a,k])=>`${a}: ${c[k].trim()}`);if(c.stName.trim())m.push('name: '+QN(c.stName));if(m.length)o.push(['stadium',`{ ${m.join(', ')} }`,'새 경기장: 좌석, 위도, 경도, 이름'])}else if(c.stId.trim()&&!badF(c,'stId'))o.push(['stadium',c.stId.trim(),'쓸 경기장 번호']);
+  if(c.mode==='add')t('league','들어갈 리그');t('bTeamOf','모구단 (B팀일 때)');if(c.mode==='add')t('like','빈 항목을 베껴올 구단');
+  c.k.forEach((k,i)=>o.push([KK[i],`[${k.join(', ')}]`,`${N[i]} 유니폼: ${kd(k)}`]));
+  if(s.banner)c.b.forEach((b,i)=>o.push([TK[i],`[${b.join(', ')}]`,`${N[i]} 배너: 글씨 ${cn(b[0])}, 바탕 ${cn(b[1])}`]));
+  return o}
+function step(c){const s=A.set,r=rows(c),key=c.mode==='add'?'addClub':'setClub',p=s.steps?' '.repeat(s.indent):'';
+  if(s.shape==='one')return`${s.comment?`${p}# ${(c.name||'구단').replace(/\s+/g,' ')}: ${c.mode==='add'?'새 구단 만들기':'원래 구단 고치기'}\n`:''}${p}- ${key}: { ${r.map(x=>x[0]+': '+x[1]).join(', ')} }`;
+  const i=p+' '.repeat(2+s.indent);return`${p}- ${key}:${s.comment?`  # ${c.mode==='add'?'새 구단 만들기':'원래 구단 고치기'}`:''}\n`+r.map(x=>`${i}${x[0]}: ${x[1]}${s.comment?'  # '+x[2]:''}`).join('\n')}
+const steps=a=>(A.set.steps?'steps:\n':'')+a.map(step).join('\n');
+const nums=c=>{const r=c.k.map((k,i)=>`${KK[i]}: [${k.join(', ')}]`);if(A.set.banner)c.b.forEach((b,i)=>r.push(`${TK[i]}: [${b.join(', ')}]`));return A.set.shape==='one'?r.join(', ')+',':r.join('\n')};
+const codeOf=t=>t==='nums'?nums(cur()):t==='all'?steps(list('name')):steps([cur()]);
+const paint=s=>esc(s).replace(/(^|[\s{,])([A-Za-z]+)(?=:)/g,'$1<b>$2</b>');
+function codeUI(){const t=codeTab,n=Object.keys(A.clubs).length;return`<div class="seg" role="group" aria-label="코드 종류">${[['step','구단 코드'],['nums','번호만'],['all',`전체 ${n}개`]].map(([v,l])=>`<button data-a="ctab:${v}" aria-pressed="${t===v}">${l}</button>`).join('')}</div>
+<div class="code"><pre>${paint(codeOf(t))}</pre></div>
+<div class="${dl?'row2':''}"><button class="btn" data-a="copy:${t}">복사하기</button>${dl?`<button class="btn g" data-a="save:${t}">파일로 저장</button>`:''}</div>
+${t==='all'?'':`<details${A.set.explain?' open':''}><summary>줄마다 무슨 뜻인지 보기</summary><div class="kv">${(t==='nums'?rows(cur()).filter(x=>/Kit$|Colors$/.test(x[0])):rows(cur())).map(x=>`<div><b>${x[0]}</b><span>${esc(x[2])}<br><code>${esc(x[1])}</code></span></div>`).join('')}</div></details>`}`}
+
+/* ───────── 붙여넣은 코드 읽기 ───────── */
+const noRem=l=>{let q='';for(let i=0;i<l.length;i++){const c=l[i];if(q){if(c==='\\'&&q==='"')i++;else if(c===q)q=''}else if((c==='"'||c==="'")&&/[\s:,\[{]/.test(l[i-1]||' '))q=c;else if(c==='#'&&/\s/.test(l[i-1]||' '))return l.slice(0,i)}return l};
+function parse(txt){txt=txt.replace(/\r/g,'').split('\n').map(noRem).join('\n');const re=/(?:^|\n|[\s-])(setClub|addClub)\s*:/g,h=[];let m;while(m=re.exec(txt))h.push([m[1],re.lastIndex,m.index]);
+  return(h.length?h.map((x,i)=>[x[0],txt.slice(x[1],h[i+1]?.[2])]):[['',txt]]).map(([mode,t])=>{const o={mode:mode==='addClub'?'add':mode?'set':''};
+    const st=t.match(/stadium\s*:\s*(\{[^}]*\})/i),take=(s,k)=>{const m=s.match(new RegExp('(?:^|[\\s{,])'+k+'\\s*:\\s*("(?:[^"\\\\]|\\\\.)*"|\'[^\']*\'|\\[[^\\]]*\\]|[^,}\\n]+)','i'));if(!m)return;let v=m[1].trim();if(v[0]==='"')try{return JSON.parse(v)}catch(e){return v.slice(1,-1)}return v[0]==="'"?v.slice(1,-1):v};
+    if(st){o.stType='new';for(const[a,k]of[['seats','stSeats'],['lat','stLat'],['long','stLong'],['name','stName']]){const v=take(st[1],a);if(v!=null)o[k]=v}t=t.replace(st[0],'')}else{const v=take(t,'stadium');if(v)o.stId=v}
+    const arr=k=>{const v=take(t,k);return v&&v[0]==='['?v.slice(1,-1).split(',').map(x=>x.trim()===''?NaN:Number(x)):null};
+    o.K=KK.map(arr);o.B=TK.map(arr);if(!mode&&!o.K[0]&&!o.K[1]&&!o.B[0]&&!o.B[1]){const v=t.match(/^\s*\[?\s*(\d+(?:\s*,\s*\d+){4})\s*,?\s*\]?\s*$/);if(v)o.X=v[1].split(',').map(Number)}
+    if([...o.K,o.X].some(v=>v&&!okK(v))||o.B.some(v=>v&&!okB(v)))o.bad=1;
+    for(const k of['rating','ratingDF','ratingMF','ratingFW','youth','training','founded','tactic','reputation','budget','league','bTeamOf','like','state','country']){const v=take(t,k);if(v!=null&&v!=='null')o[k]=v}
+    const name=take(t,'name');if(mode==='addClub'){o.cid=take(t,'id')||'';o.name=name||''}else if(mode){const c=take(t,'club')||'';if(/^\d+$/.test(c)){o.cid=c;o.name=name||''}else{const p=c.split('/').map(x=>x.trim());o.name=p.pop();if(p[0])o.country=p[0]}if(name)o.newName=name}
+    return o})}
+function load(txt){txt=txt.trim();if(!txt)return'붙여넣은 글이 없어요.';
+  if(txt[0]==='{'&&/"wscBackup"/.test(txt)){let j;try{j=JSON.parse(txt)}catch(e){return'백업 글이 잘려 있어요. 처음부터 끝까지 다시 복사해 주세요.'}
+    let n=0;for(const c of j.clubs||[]){const o=clean(c);if(!o)continue;delete o.sample;delete o.synced;A.clubs[o.id]=o;touch(o);n++}if(j.set)for(const k in D)if(typeof j.set[k]===typeof D[k])A.set[k]=j.set[k];look();store();return n}
+  const L0=parse(txt);if(L0.some(o=>o.bad))return'번호를 다시 확인해 주세요. 유니폼은 5개(무늬 0~19, 색 1~37), 배너는 2개(색 1~37)가 필요해요.';
+  let n=0;for(const o of L0){const{K,B,X,mode,...r}=o;let c;
+    if(!mode){if(!X&&!K[0]&&!K[1]&&!B[0]&&!B[1])return'읽을 수 있는 유니폼 번호가 없어요.';c=cur();push();if(X)c.k[A.side]=X}
+    else{c=Object.values(A.clubs).find(x=>r.cid&&x.cid===r.cid||r.name&&!r.cid&&x.name.toLowerCase()===r.name.toLowerCase());const nw=clean({...(c||make({mode,cid:''})),...r,mode,name:r.name||c?.name||'',cid:r.cid||c?.cid||''});A.clubs[nw.id]=nw;c=nw;if(!n)A.cur=c.id}
+    K.forEach((v,i)=>v&&(c.k[i]=v));B.forEach((v,i)=>v&&(c.b[i]=v));touch(c);n++}
+  return n}
+
+/* ───────── 화면: 꾸미기 ───────── */
+const val=(p,c=cur())=>p>4?c.b[A.side][p-5]:c.k[A.side][p],put=(p,v,c=cur())=>{if(p>4)c.b[A.side][p-5]=v;else c.k[A.side][p]=v};
+const push=()=>{const h=H[A.cur]??={u:[],r:[]},c=cur();h.u.push(JSON.stringify([c.k,c.b]));if(h.u.length>80)h.u.shift();h.r=[]};
+const edit=f=>{push();f(cur());touch();draw()};
+function top(){const c=cur(),h=H[A.cur];$('club').innerHTML=`${crest(c)}<span>${esc(nm(c))}</span><svg class="ln" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>`;$('undo').disabled=!h?.u.length;$('redo').disabled=!h?.r.length;$('undo').hidden=$('redo').hidden=view!=='edit'}
+function stage(){const s=A.set,c=cur(),one=s.layout==='one';
+  $('stage').innerHTML=`<div class="game ${s.bg==='game'?'game-bg':s.bg}">${banner(c,A.side)}<div class="kits${one?' one':''}${s.full?'':' half'}">${(one?[A.side]:[0,1]).map(i=>`<button data-a="side:${i}" aria-pressed="${i===A.side}"${one?' tabindex="-1"':''}>${kit(c.k[i])}${one?'':`<span>${N[i]}</span>`}</button>`).join('')}</div>${one?`<div class="sw">${N.map((n,i)=>`<button data-a="side:${i}" aria-pressed="${i===A.side}">${n}</button>`).join('')}</div>`:''}</div>`}
+function parts(){$('parts').innerHTML=LS.map((l,p)=>{const v=val(p);return`<button data-a="part:${p}" aria-pressed="${p===A.part}" aria-label="${L[p]} ${v}번"><i style="${p?`background:${hex(v)};color:${inkOn(v)}`:'background:var(--in)'}">${v}</i>${l}</button>`}).join('')}
+const sw=(n,on,a='pick')=>{const s=A.set;return`<button data-a="${a}:${n}" aria-pressed="${on}" title="${n} ${cn(n)}"${s.label==='num'?` aria-label="${n} ${cn(n)}"`:''}><i style="background:${hex(n)};color:${inkOn(n)}">${s.label==='name'?'':n}</i>${s.label==='num'?'':cn(n)}${s.hexs?`<em>${hex(n)}</em>`:''}</button>`};
+const order=()=>A.set.order==='fam'?FAM.flatMap(f=>f[1]):C.map((_,i)=>i+1);
+function swatches(v,a){const s=A.set,f=FAM.find(x=>x[0]===fam);return`${s.fam?`<div class="hs" role="group" aria-label="색 계열">${['',...FAM.map(x=>x[0])].map(x=>`<button class="chip" data-a="fam:${x}" aria-pressed="${x===fam}">${x||'전체'}</button>`).join('')}</div>`:''}<div class="grid" data-t="${s.tile}">${f&&s.fam?f[1].map(n=>sw(n,n===v,a)).join(''):s.order==='fam'?FAM.map(x=>`<h3 class="gh">${x[0]}</h3>`+x[1].map(n=>sw(n,n===v,a)).join('')).join(''):order().map(n=>sw(n,n===v,a)).join('')}</div>`}
+const HINT=()=>{const p=cur().k[A.side][0],t=A.part;return t===2&&p===0?'단색 무늬에서는 상의 색 2가 양말 줄에만 나와요.':t===2&&p===1?'이 무늬에서는 상의 색 2가 안 보여요. 그래도 번호는 꼭 들어가야 해요.':t===2&&p===19?'이 무늬에서는 상의 색 2가 하의 옆줄과 양말 줄에 나와요.':t>4?`${TK[A.side]}에 들어가는 색이에요. 순서는 글씨, 바탕이에요.`:''};
+const ACTS=()=>[['swap','상의 색 1↔2'],['swapT','글씨↔바탕'],['copySide',`${N[A.side]}을 ${N[1-A.side]}에 복사`],['flip','홈↔원정 바꾸기'],['rand','랜덤 조합'],['clear','흰색으로 비우기']];
+function pick(){const s=A.set,p=A.part,v=val(p),k=cur().k[A.side],h=HINT();
+  
+  $('pick').innerHTML=`<div class="ph">${p?`<i style="background:${hex(v)}"></i>`:''}<div><p>${N[A.side]} ${L[p]}</p><h2>${v} ${p?cn(v):P[v]}</h2></div><button class="act qa" data-a="acts">빠른 작업</button></div>${h?`<p class="d" style="margin:-.25rem 0 .75rem">${h}</p>`:''}
+  <div class="acts">${ACTS().map(([a,l])=>`<button class="act" data-a="${a}">${l}</button>`).join('')}</div>
+  ${p?`${s.recent&&A.recent.length?`<span class="sm">최근에 쓴 색</span><div class="dots">${A.recent.map(n=>`<button data-a="pick:${n}" style="background:${hex(n)};color:${inkOn(n)}" aria-label="${n} ${cn(n)}">${n}</button>`).join('')}</div>`:''}${swatches(v,'pick')}`
+  :`<div class="grid pt" data-t="${s.tile}">${P.map((n,i)=>`<button data-a="pick:${i}" aria-pressed="${i===v}"><u>${kit([i,...(k[1]===k[2]?[k[1],lum(k[1])>.5?2:34]:[k[1],k[2]]),k[3],k[4]],TH)}</u><span><strong>${i}</strong> ${n}</span></button>`).join('')}</div>`}`}
+function chk(){const o=check(cur());$('chk').innerHTML=`<h2>점검</h2><div class="ck">${o.length?o.map(([t,m,a,l])=>`<div class="${t}"><span>${m}</span>${a?`<button data-a="${a}">${l}</button>`:''}</div>`).join(''):'<div class="ok"><span>고칠 곳이 없어요. 바로 복사해서 쓰면 돼요.</span></div>'}</div>`}
+const mini=()=>{const c=cur(),i=A.side,b=A.part>4;$('mini').innerHTML=`<button data-a="code"><small>${N[i]} ${b?'배너':'유니폼'} 번호</small><code>[${(b?c.b:c.k)[i].join(', ')}]</code></button><button class="btn s" data-a="copy:${A.set.what}">복사</button>`;$('mini').classList.toggle('on',view==='edit'||view==='info')};
+const code=()=>{const e=$('codeCard');e.innerHTML='<h2 style="margin-bottom:.75rem">데이터팩 코드</h2>'+codeUI();const b=$('codeBox');if(b)b.innerHTML=codeUI()};
+const keep=f=>{const a=document.activeElement?.dataset?.a,sc=[...document.querySelectorAll('.hs')].map(e=>e.scrollLeft);f();document.querySelectorAll('.hs').forEach((e,i)=>e.scrollLeft=sc[i]||0);if(a)document.querySelector(`main [data-a="${CSS.escape(a)}"],dialog[open] [data-a="${CSS.escape(a)}"]`)?.focus({preventScroll:true})};
+const draw=()=>keep(()=>{top();stage();parts();pick();chk();mini();code()});
+
+/* ───────── 화면: 구단 정보 ───────── */
+const fld=(k,l,h,x={})=>{const c=cur(),e=k==='country'?badC(c):badF(c,k);return`<label class="f${e?' bad':''}" data-f="${k}"><span>${l}</span><input id="f-${k}" data-k="${k}" value="${esc(c[k])}" maxlength="${k==='name'?60:TXT[k]}" placeholder="${esc(x.ph||'')}" autocomplete="off"${x.num?` inputmode="${x.num}"`:''}${x.list?` list="${x.list}"`:''}><small data-h="${esc(h)}">${e||h}</small></label>`};
+const num=(k,l,d)=>{const c=cur();return`<div class="st"><span><b>${l}</b><small class="d">${d}</small></span><span class="num${badF(c,k)?' bad':''}" style="flex:none" data-f="${k}"><button data-a="dec:${k}" aria-label="${l} 내리기">−</button><input id="f-${k}" data-k="${k}" value="${esc(c[k])}" inputmode="numeric" maxlength="3" placeholder="비움" aria-label="${l}"><button data-a="inc:${k}" aria-label="${l} 올리기">+</button></span></div>`};
+/* 게임 화면에 나온 한국 구단 이름 (영상에서 확인) */
+const GAME=['Jeonbuk Hyundai','Seoul','Ulsan HD','Gangwon','Daejeon Hana Ctzn','Anyang','Pohang Steelers','Suwon Samsung','Incheon United','Jeju SK','Bucheon','Gwangju','Daegu','Suwon','Busan IPark','Seoul E-Land','Gimpo','Hwaseong','Yongin','Chungnam Asan','Seongnam','Jeonnam Dragons','Gyeongnam'];
+const strip=c=>[['DF','수비'],['MF','미드필드'],['FW','공격']].map(([k,l])=>`${l}: ${esc(c['rating'+k]||c.mode==='add'&&c.rating||'-')}`).join(' ');
+function info(){const c=cur(),add=c.mode==='add';$('v-info').innerHTML=`<div class="vh"><h1>구단 정보</h1><p>빈칸으로 두면 코드에 들어가지 않아요. 바꿀 것만 적으세요.</p></div>
+<div class="two"><div>
+<div class="game" id="infoBan">${banner(c,0)}<div class="strip">${strip(c)}</div></div>
+<div class="card"><h2>기본</h2><div class="seg" style="margin-top:.875rem"><button data-a="mode:set" aria-pressed="${!add}">원래 구단 고치기</button><button data-a="mode:add" aria-pressed="${add}">새 구단 만들기</button></div>
+<datalist id="gn">${GAME.map(n=>`<option value="${n}">`).join('')}</datalist>
+${fld('name','구단 이름',add?'게임에 나오는 이름이에요. 꼭 적어야 해요.':'게임에 나오는 영어 이름 그대로 적으세요. 구단을 찾을 때 써요.',{ph:'예: Pohang Steelers',list:'gn'})}
+${fld('cid','구단 ID',add?'90000 이상이고 다른 구단과 겹치지 않아야 해요.':'공식 템플릿 목록에 있는 구단 번호예요. 이름보다 정확해요.',{num:'numeric',ph:add?'90000':'숫자'})}
+${fld('country','나라 코드',add?'꼭 적어야 해요. 한국은 KOR이에요.':'이름으로 구단을 찾을 때 앞에 붙어요.',{ph:'KOR'})}
+${add&&/^BRA$/i.test(c.country)?fld('state','주(state)','브라질 구단은 꼭 적어야 해요.'):''}
+${add?'':fld('newName','바꿀 이름','게임에서 다른 이름으로 보이게 하고 싶을 때만 적으세요.')}
+<div class="logo">${crest(c)}<div><button class="btn g s" data-a="logo">${c.logo?'로고 바꾸기':'로고 올리기'}</button>${c.logo?'<button class="btn g s" data-a="logoDel">지우기</button>':''}${dl&&logoBlob[c.id]?'<button class="btn g s" data-a="logoSave">팩용 파일 저장</button>':''}</div></div><p class="d" style="margin-top:.625rem">배너 미리보기에 들어가요.${dl?' 올리면 club_logos 폴더에 넣을 512×512 PNG도 만들어줘요.':''}</p></div>
+</div><div>
+<div class="card"><h2>전력</h2>${num('rating','전체',add?'꼭 적어야 해요. 38~99':'1~99')}${[['DF','수비'],['MF','미드필드'],['FW','공격']].map(([k,l])=>num('rating'+k,l,add?'비우면 전체를 따라가요':'1~99')).join('')}${num('youth','유스','1~20')}${num('training','훈련','1~20')}</div>
+<div class="card"><h2>운영</h2><label class="f"><span>전술</span><select id="f-tactic" data-k="tactic"><option value="">비움</option>${TAC.map((t,i)=>`<option value="${i+1}"${+c.tactic===i+1?' selected':''}>${i+1}. ${t}</option>`).join('')}</select></label>
+<div class="row2">${fld('founded','창단 연도','네 자리 숫자',{num:'numeric',ph:'1973'})}${fld('reputation','평판','숫자',{num:'decimal'})}</div>${fld('budget','이적 예산','쉼표 없이 적으세요. 구단 잔고도 같은 금액이 돼요.',{num:'decimal'})}
+${add?fld('league','들어갈 리그','나라 / 대회 형식이나 대회 ID로 적어요.',{ph:'KOR / D2'}):''}${fld('bTeamOf','모구단','B팀일 때만 적어요. 구단 ID나 이름이에요.')}${add?fld('like','비슷하게 만들 구단','빈 항목을 이 구단에서 베껴와요. 비우면 전력이 가까운 구단을 써요.'):''}</div>
+<div class="card"><h2>경기장</h2>${add?`<div class="seg" style="margin-top:.875rem"><button data-a="st:" aria-pressed="${c.stType!=='new'}">있는 경기장</button><button data-a="st:new" aria-pressed="${c.stType==='new'}">새 경기장</button></div>`:''}
+${add&&c.stType==='new'?fld('stName','경기장 이름','영어로 적는 걸 추천해요.')+fld('stSeats','좌석 수','0~200000',{num:'numeric'})+`<div class="row2">${fld('stLat','위도','서울은 37.57쯤',{num:'text'})}${fld('stLong','경도','서울은 126.98쯤',{num:'text'})}</div>`:fld('stId','경기장 ID','공식 템플릿 목록에 있는 경기장 번호예요.',{num:'numeric'})}</div>
+<div class="card"><h2>내 메모</h2>${fld('group','분류','보관함에서 묶어 볼 때 써요. 코드에는 안 들어가요.',{ph:'예: K3리그'})}<label class="f"><span>메모</span><textarea id="f-memo" data-k="memo" maxlength="400">${esc(c.memo)}</textarea></label></div>
+</div></div>`;top();mini()}
+
+/* ───────── 화면: 보관함 ───────── */
+const groups=()=>[...new Set(Object.values(A.clubs).map(c=>c.group.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));
+const found=()=>{const s=q.trim().toLowerCase();return list().filter(c=>(!grp||c.group.trim()===grp)&&(!s||(c.name+' '+c.cid+' '+c.newName+' '+c.group+' '+c.memo).toLowerCase().includes(s)))};
+const item=(c,m)=>`<div class="li"${c.id===A.cur?' data-on':''}><button data-a="open:${c.id}"><span class="tk">${kit(c.k[0],TH)}${kit(c.k[1],TH)}</span><span><b>${esc(nm(c))}</b><small>${[c.mode==='add'?'새 구단':'고치기',c.cid&&'ID '+c.cid,c.group].filter(Boolean).map(esc).join(' · ')}</small></span></button>${m?`<button class="ic" data-a="more:${c.id}" aria-label="${esc(nm(c))} 더 보기"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></button>`:''}</div>`;
+function libList(){const f=found();$('libL').innerHTML=(f.slice(0,shown).map(c=>item(c,1)).join('')||'<p class="empty">찾는 구단이 없어요.</p>')+(f.length>shown?`<button class="btn g" data-a="moreList">더 보기</button>`:'');$('libN').textContent=`구단 ${f.length}개`}
+function lib(){const g=groups();if(grp&&!g.includes(grp))grp='';$('v-lib').innerHTML=`<div class="vh"><h1>보관함</h1><p>만든 구단은 저절로 저장돼요.</p></div><div class="two"><div class="card"><input class="find" id="libQ" type="search" placeholder="이름, ID, 분류로 찾기" aria-label="구단 찾기" value="${esc(q)}">
+<div class="hs" style="margin-bottom:.375rem">${g.length?['',...g].map(x=>`<button class="chip" data-a="grp:${esc(x)}" aria-pressed="${x===grp}">${esc(x)||'전체'}</button>`).join(''):''}${[['new','최근 순'],['name','이름 순'],['cid','ID 순']].map(([v,l])=>`<button class="chip" data-a="sort:${v}" aria-pressed="${v===sort}">${l}</button>`).join('')}</div>
+<p class="d" id="libN"></p><div id="libL"></div></div>
+<div class="stack"><div class="card"><h2>구단 추가</h2><div class="row2" style="margin-top:.875rem"><button class="btn" data-a="new:add">새 구단</button><button class="btn g" data-a="new:set">고칠 구단</button></div></div>
+<div class="card"><h2>코드 불러오기</h2><p class="d">쓰던 setClub, addClub 코드나 유니폼 번호를 붙여넣으세요. 여러 구단도 한 번에 읽어요.</p><textarea id="paste" style="margin:.75rem 0 .5rem" placeholder="- setClub: { club: 1234, homeKit: [2, 30, 2, 2, 2] }" aria-label="불러올 코드" spellcheck="false"></textarea><button class="btn g" data-a="load">불러오기</button></div>
+<div class="card"><h2>지금 목록 내보내기</h2><p class="d">왼쪽 검색과 분류에 걸린 구단만 모아서 코드로 만들어요.</p><div class="${dl?'row2':''}" style="margin-top:.875rem"><button class="btn g" data-a="copyList">코드 복사</button>${dl?'<button class="btn g" data-a="saveList">파일로 저장</button>':''}</div></div></div></div>`;libList();top();mini()}
+
+/* ───────── 화면: 도감 ───────── */
+const kv=a=>`<div class="kv">${a.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')}</div>`;
+const REF={색:()=>`<div class="card"><h2>색 37개</h2><p class="d" style="margin-bottom:.875rem">게임에는 이 색만 있어요. 누르면 번호를 복사해요.</p>${swatches(0,'cp')}</div>`,
+무늬:()=>`<div class="card"><h2>무늬 20종</h2><p class="d" style="margin-bottom:.875rem">누르면 지금 구단의 ${N[A.side]} 유니폼에 입혀요. 왼쪽과 오른쪽은 화면에서 보이는 방향이에요.</p><div class="grid pt" data-t="${A.set.tile}">${P.map((n,i)=>`<button data-a="wear:${i}" aria-pressed="${cur().k[A.side][0]===i}"><u>${kit([i,30,34,2,30],TH)}</u><span><strong>${i}</strong> ${n}</span></button>`).join('')}</div></div>`,
+번호:()=>{const c=cur(),k=c.k[A.side],b=c.b[A.side];return`<div class="two"><div class="card"><h2>유니폼 번호 읽는 법</h2><p class="d">homeKit과 awayKit은 숫자 5개예요.</p><div class="ex">${k.map((n,i)=>`<div><b>${n}</b>${LS[i]}<br>${i?cn(n):P[n]}</div>`).join('')}</div>${kv([['homeKit','홈 유니폼'],['awayKit','원정 유니폼']])}</div><div class="card"><h2>배너 번호 읽는 법</h2><p class="d">textColors와 altTextColors는 숫자 2개예요.</p><div class="ex" style="grid-template-columns:1fr 1fr">${b.map((n,i)=>`<div><b>${n}</b>${LS[i+5]}<br>${cn(n)}</div>`).join('')}</div>${kv([['textColors','홈 배너 색'],['altTextColors','원정 배너 색'],['색상 경고','팀 이름이 배너 바탕 위에서 잘 읽히는지 봐요. 유니폼과 배너 색 네 줄을 모두 적었을 때만 검사해요. 경고가 나와도 테스트와 보내기는 막히지 않아요.']])}</div></div>`},
+구단:()=>`<div class="two"><div class="card"><h2>구단 항목 범위</h2>${kv([['id','새 구단은 <code>90000</code> 이상'],['rating','<code>1~99</code>. 새 구단은 38 이상이고, 그 나라에서 가장 강한 구단보다 높을 수 없어요'],['리그 안 전력 차이','새 구단은 같은 리그 구단들과 <code>3점</code> 안에 있어야 해요'],['원래 구단 전력','한 번에 <code>3점</code>까지만 바꿀 수 있어요'],['리그 평균','<code>1.5점</code>까지만 움직일 수 있어요'],['youth, training','<code>1~20</code>. 비우면 (전력 − 45) ÷ 2로 계산하고 4~16 사이로 맞춰요'],['좌석','<code>0~200000</code>'],['선수단','최대 <code>25명</code>'],['예산','새 구단은 그 나라에서 가장 부유한 구단보다 많을 수 없어요'],['벅스 가격','팩에서 정할 수 없어요']])}</div><div class="card"><h2>코드 이름</h2>${kv([['setClub','원래 있던 구단을 고쳐요. club에 ID나 <code>POR / Benfica</code>처럼 적어요'],['addClub','새 구단을 만들어요. country, name, rating이 꼭 필요해요'],['removeClub','구단을 없애요'],['moveClub','구단을 다른 리그로 옮겨요'],['addClubToStage','구단을 대회 단계에 넣어요'],['like','빈 항목을 베껴올 구단이에요. addClub에서만 써요']])}</div></div>`,
+전술:()=>`<div class="card"><h2>전술 번호 16개</h2><p class="d">tactic에 넣는 번호예요. 누르면 지금 구단에 적용해요.</p><div class="grid pt" style="margin-top:.875rem">${TAC.map((t,i)=>`<button data-a="tac:${i+1}" aria-pressed="${+cur().tactic===i+1}"><u style="padding:1rem .25rem"><b style="font-size:1.375rem;color:var(--ink)">${i+1}</b></u>${t}</button>`).join('')}</div></div>`,
+이미지:()=>`<div class="two"><div class="card"><h2>이미지 규칙</h2>${kv([['파일 종류','진짜 <code>.png</code>나 <code>.webp</code>. 확장자는 소문자'],['크기','한 장에 1MB, 한 변 2048픽셀까지'],['팩 전체','5000장, zip으로 50MB까지']])}</div><div class="card"><h2>폴더와 이름</h2>${kv([['club_logos','<code>구단ID.png</code>. 없으면 구단 색으로 기본 문장이 들어가요'],['competition_logos','<code>대회ID.png</code>. 특정 회차만 바꾸려면 <code>대회ID_회차</code>'],['trophy_images','<code>대회ID.png</code>. 200KB까지, 배경이 투명한 512×512 추천. 인증된 팩에서만 보여요'],['adboards','generic, country-KOR, competition-코드 같은 하위 폴더에 넣어요'],['backgrounds','<code>career.png</code> 한 장. 인증된 팩에서만 보여요']])}</div></div>`,
+'팩 파일':()=>`<div class="two"><div class="card"><h2>pack.yaml 항목</h2>${kv([['id','영어, 숫자, 하이픈으로 3~40자. 등록한 ID와 같아야 해요'],['name','3~18자. 승인받은 이름이고 세미콜론은 못 써요'],['notes','한 문단, 279자까지'],['stripeColors','색 코드 1~8개. <code>#</code> 없이 따옴표로 감싸요. 여기만 37색이 아닌 색도 돼요'],['steps 또는 files','둘 중 한 방식만 써요. files는 최대 200개예요'],['images','이미지 폴더 이름'],['base','default, 1998, 2006, 2014'],['discord','discord.gg 초대 주소만 돼요']])}</div><div class="card"><h2>적을 때 지킬 것</h2>${kv([['들여쓰기','탭은 안 돼요. 띄어쓰기만 써요'],['따옴표','글자에 <code>:</code> <code>#</code> 따옴표가 있으면 감싸요'],['설명','<code>#</code> 뒤에 적은 글은 읽지 않아요'],['숫자','1,000처럼 쉼표를 넣지 않아요'],['이름','선수나 감독 이름에 쉼표가 있으면 오류가 날 수 있어요']])}</div></div>`};
+function refV(){$('v-ref').innerHTML=`<div class="vh"><h1>도감</h1><p>데이터팩을 만들 때 자주 찾는 번호와 규칙이에요.</p></div><div class="hs" style="margin-inline:-.25rem;padding-inline:3px" role="group">${Object.keys(REF).map(k=>`<button class="chip" data-a="ref:${k}" aria-pressed="${k===ref}">${k}</button>`).join('')}</div>${REF[ref]()}
+<div class="card" style="margin-top:var(--gap)"><h2>공식 문서</h2>${[['Manual.html','사용 설명서'],['Reference.html','색, 무늬, 나라 번호'],['../worldsoccerchamps-dp-instructions/v88/templates_index.html','구단, 경기장, 대회 ID 찾기']].map(([u,l])=>`<a class="li" href="${new URL(u,DOC).href}" target="_blank" rel="noopener"><span><b>${l}</b><small>monkeyibrowstudios.com</small></span><svg class="ln" viewBox="0 0 24 24" style="margin-left:auto"><path d="m9 6 6 6-6 6"/></svg></a>`).join('')}</div>`;top();mini()}
+
+/* ───────── 화면: 설정 ───────── */
+const ACC=[['blue','파랑','#2272eb'],['green','초록','#0b7f55'],['purple','보라','#6f45d6'],['orange','주황','#c9430a'],['pink','분홍','#cc2f69'],['mono','흑백','light-dark(#191f28,#f4f5f7)']];
+const setRow=r=>{const v=A.set[r.k],h=`<span><b>${r.l}</b>${r.d?`<small>${r.d}</small>`:''}</span>`;
+  return`<div class="sr">${r.ty==='tg'?`<button class="h" role="switch" aria-checked="${v}" data-a="tg:${r.k}">${h}<i class="tg"></i></button>`:`<div class="h">${h}</div>`}${r.ty==='seg'?`<div class="seg" role="group" aria-label="${r.l}">${r.o.map(([o,l])=>`<button data-a="set:${r.k}:${o}" aria-pressed="${o===v}">${l}</button>`).join('')}</div>`:r.ty==='acc'?`<div class="acc">${ACC.map(([o,l,c])=>`<button data-a="set:accent:${o}" aria-pressed="${o===v}" aria-label="${l}" style="background:${c}"></button>`).join('')}</div>`:r.ty==='tx'?`<div class="f"><input id="s-${r.k}" data-s="${r.k}" value="${esc(v)}" maxlength="${r.max||10}" aria-label="${r.l}"${r.num?' inputmode="numeric"':''} autocomplete="off"></div>`:''}</div>`};
+const lbl=(k)=>{const r=SET.flatMap(x=>x[1]).find(r=>r.k===k);return r?.ty==='acc'?ACC.find(x=>x[0]===A.set[k])[1]:r?.o?.find(o=>o[0]===A.set[k])?.[1]||''};
+const onN=(...k)=>k.filter(x=>A.set[x]).length;
+const SECS=[['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 3v18M12 8h7M12 12h9M12 16h7',()=>`${lbl('mode')}, ${lbl('accent')}, 글자 ${lbl('font')}`],
+ ['M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12ZM12 9.200a2.800 2.800 0 1 0 0 5.600 2.800 2.800 0 0 0 0-5.600Z',()=>`배경 ${lbl('bg')}, ${lbl('layout')}`],
+ ['M12 3s6.500 6.800 6.500 11.200a6.500 6.500 0 0 1-13 0C5.500 9.800 12 3 12 3Z',()=>`${lbl('label')}, ${lbl('order')}`],
+ ['m8.500 7-5 5 5 5M15.500 7l5 5-5 5',()=>`${lbl('what')}, ${lbl('shape')}`],
+ ['M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17ZM12 8.500v7M8.500 12h7',()=>`${A.set.country||'나라 없음'}, ${A.set.startId}번부터`],
+ ['M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17ZM8.500 12.200l2.400 2.400 4.600-4.800',()=>`알림 ${onN('cText','cRule','cSame','cInfo')}개 켜짐`],
+ ['M4 6.500h16a1.500 1.500 0 0 1 1.500 1.500v8a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 16V8A1.500 1.500 0 0 1 4 6.500ZM7 10.500h.01M12 10.500h.01M17 10.500h.01M8.500 14h7',()=>A.set.keys?'켜짐':'꺼짐'],
+ ['M7 18.500a4.500 4.500 0 0 1-.6-8.960A6 6 0 0 1 18 9.500a4.500 4.500 0 0 1-.5 9ZM12 11v5M9.800 13.800 12 16l2.200-2.200',()=>({local:'이 기기에 저장',wait:'불러오는 중',ok:'계정에 저장됨',save:'저장 중',err:'계정 저장 실패'})[cloud.s]],
+ ['M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17ZM12 11v5M12 8h.01',()=>'기준 문서와 안내']];
+const SAVE=()=>`<div class="sr"><div class="h"><span><b>저장 상태</b><small id="syncRow">${esc($('sync').textContent)}</small></span></div></div><div class="sr"><div class="h"><span><b>백업</b><small>구단과 설정을 글 하나로 만들어요. 불러올 때는 보관함의 코드 불러오기에 붙여넣으세요.</small></span></div><div class="${dl?'row2':''}" style="margin-top:.75rem"><button class="btn g" data-a="bk">백업 복사</button>${dl?'<button class="btn g" data-a="bkSave">파일로 저장</button>':''}</div></div><div class="sr"><div class="h"><span><b>처음으로 되돌리기</b><small>설정만 되돌리면 구단은 그대로 남아요.</small></span></div><div class="row2" style="margin-top:.75rem"><button class="btn g" data-a="resetSet">설정 되돌리기</button><button class="btn r" data-a="wipe">구단 모두 지우기</button></div></div>`;
+const ABOUT=()=>'<p class="d" style="margin-top:.5rem;font-size:.9375rem">색 번호, 무늬 번호, 항목 범위는 DataPackStudio 공식 문서를 따랐어요. 유니폼은 제작사의 DP 에디터 미리보기를, 배너는 게임 화면을 보고 비율과 무늬 위치를 맞춰 새로 그렸어요. 경기 화면에서는 조금 다르게 보일 수 있어요.</p><p class="d" style="margin-top:.75rem;font-size:.9375rem">구단은 계정에, 설정은 이 기기에만 저장돼요.</p>';
+const NAMES=[...SET.map(x=>x[0]),'저장과 백업','이 도구에 대해'];
+const small=()=>matchMedia('(max-width:899px)').matches;
+const detail=i=>`<div class="card"><h2>${NAMES[i]}</h2>${i<SET.length?SET[i][1].map(setRow).join(''):i===7?SAVE():ABOUT()}${i===6?`<div class="keys">${KEYS.map(([a,b])=>`<div>${a}<kbd>${b}</kbd></div>`).join('')}</div>`:''}</div>`;
+const secs=()=>`<div class="card" style="padding-block:.75rem">${SECS.map(([d,f],i)=>`<button class="li" data-a="sec:${i}"${!small()&&sec===i?' aria-current="true"':''}><span class="bul"><svg class="ln" viewBox="0 0 24 24"><path d="${d}"/></svg></span><span><b>${NAMES[i]}</b><small>${esc(f())}</small></span><svg class="ln" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>`).join('')}</div>`;
+function setList(){const s=setq.trim().toLowerCase(),sm=small();
+  if(s){const h=SET.map(([t,r])=>[t,t.toLowerCase().includes(s)?r:r.filter(r=>(r.l+' '+(r.d||'')+' '+(r.o||[]).map(o=>o[1]).join(' ')).toLowerCase().includes(s))]).filter(x=>x[1].length).map(([t,r])=>`<div class="card"><h2>${t}</h2>${r.map(setRow).join('')}</div>`);if('저장 백업 복원 초기화 되돌리기 지우기 삭제'.includes(s))h.push(detail(7));$('setL').className='stack';$('setL').innerHTML=h.join('')||'<p class="empty">찾는 설정이 없어요.</p>';return}
+  $('setL').className='pane';$('setL').innerHTML=sm?(sec<0?secs():detail(sec)):`${secs()}<div>${detail(Math.max(0,sec))}</div>`}
+function setV(){const sm=small();if(!sm&&sec<0)sec=0;const inn=sm&&sec>=0&&!setq;$('v-set').innerHTML=(inn?'<button class="back" data-a="sec:-1"><svg class="ln" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>설정</button>':`<div class="vh"><h1>설정</h1></div><input class="find" id="setQ" type="search" placeholder="설정 찾기" aria-label="설정 찾기" style="background:var(--card);margin-bottom:var(--gap)" value="${esc(setq)}">`)+'<div id="setL"></div>';setList();top();mini()}
+function look(){const s=A.set,d=root.dataset,b=(k,v)=>v?d[k]='':delete d[k];if(s.mode==='system')delete d.mode;else d.mode=s.mode;d.accent=s.accent;d.font=s.font;d.round=s.round;b('dense',s.dense);b('sharp',s.sharp);b('still',!s.motion);b('loose',!s.stick)}
+matchMedia('(max-width:899px)').addEventListener('change',()=>{if(view==='set')setV()});
+
+/* ───────── 이동, 창, 알림 ───────── */
+const V={edit:draw,info,lib,ref:refV,set:setV},TAB=[['edit','꾸미기','M8 3 3 6.500l1.500 4.500L7 10v10.500h10V10l2.500 1L21 6.500 16 3c-1 2-7 2-8 0Z'],['info','구단 정보','M12 2 4 5v6c0 5 3.300 8.800 8 11 4.700-2.200 8-6 8-11V5l-8-3Zm-3.500 7h7v1.800h-7V9Zm0 3.700h5v1.800h-5v-1.800Z'],['lib','보관함','M4 4h6.500l2 2.500H20A1.500 1.500 0 0 1 21.500 8v10.500A1.500 1.500 0 0 1 20 20H4a1.500 1.500 0 0 1-1.500-1.500v-13A1.500 1.500 0 0 1 4 4Z'],['ref','도감','M4 3.500h6.200c.8 0 1.300.4 1.300 1.200V20c-.6-.7-1.500-1-2.500-1H4a1 1 0 0 1-1-1V4.500a1 1 0 0 1 1-1Zm16 0h-6.200c-.8 0-1.300.4-1.300 1.200V20c.6-.7 1.500-1 2.500-1h5a1 1 0 0 0 1-1V4.500a1 1 0 0 0-1-1Z'],['set','설정','M10.200 2.500h3.600l.6 2.600 1.900 1.100 2.500-.8 1.800 3.100-1.900 1.800v2.200l1.900 1.900-1.800 3.100-2.500-.8-1.900 1.100-.6 2.700h-3.600l-.6-2.700-1.900-1.100-2.500.8-1.800-3.100 1.900-1.900v-2.200L3.400 8.500l1.800-3.100 2.500.8 1.900-1.100.6-2.600ZM12 8.700a2.800 2.800 0 1 0 0 5.600 2.800 2.800 0 0 0 0-5.600Z']];
+function go(v,stay){view=v;for(const k in V)$('v-'+k).hidden=k!==v;$('tabs').innerHTML=TAB.map(([k,l,d])=>`<button data-a="go:${k}"${k===v?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/></svg>${l}</button>`).join('');V[v]();if(v!=='edit')code();if(!stay)scrollTo(0,0)}
+const sheet=(t,h)=>{$('sheetT').textContent=t;$('sheetB').innerHTML=h;const d=$('sheet');d.style.transform='';if(!d.open)d.showModal();$('sheetB').scrollTop=0},shut=()=>$('sheet').open&&$('sheet').close();
+let yes=null;const ask=(t,p,b,f)=>{if(!A.set.ask&&b!=='모두 지우기')return f();yes=f;$('ask').innerHTML=`<h2>${esc(t)}</h2><p>${p}</p><div class="row2"><button class="btn g" data-a="no">취소</button><button class="btn r" data-a="yes">${b}</button></div>`;$('ask').showModal()};
+let tt=0;const toast=m=>{const e=$('toast');try{e.hidePopover();e.showPopover()}catch(x){}e.textContent=m;requestAnimationFrame(()=>e.classList.add('on'));clearTimeout(tt);tt=setTimeout(()=>{e.classList.remove('on');setTimeout(()=>{if(!e.classList.contains('on'))try{e.hidePopover()}catch(x){}},250)},Math.max(1900,m.length*70))};
+async function copy(s,m='복사했어요'){try{await navigator.clipboard.writeText(s);toast(m)}catch(e){sheet('직접 복사하기',`<p class="d">자동 복사가 막혀 있어요. 아래 글을 길게 눌러 복사하세요.</p><textarea style="margin-top:.75rem;min-height:14rem" readonly>${esc(s)}</textarea>`);$('sheetB').querySelector('textarea').select()}}
+async function save(filename,data){try{await dl.save({filename,data});toast('저장했어요')}catch(e){if(e?.code!=='declined')toast(e?.code==='host_unavailable'?'이 앱에서는 파일을 저장할 수 없어요. 복사해서 쓰세요':'저장하지 못했어요. 다시 눌러주세요')}}
+const fname=c=>(c.name||'club').replace(/[^\w가-힣 .-]/g,'').trim().replace(/\s+/g,'-')||'club';
+const backup=()=>JSON.stringify({wscBackup:1,clubs:Object.values(A.clubs).map(({synced,sample,...c})=>c),set:A.set});
+const recent=n=>{A.recent=[n,...A.recent.filter(x=>x!==n)].slice(0,6)};
+const rnd=a=>a[Math.random()*a.length|0];
+const bestText=b=>[34,2,...C.map((_,i)=>i+1)].reduce((x,n)=>cr(n,b)>cr(x,b)+.01?n:x,34);
+
+/* ───────── 누르기 ───────── */
+const X={
+ go:v=>{shut();if(v==='set'){sec=small()?-1:Math.max(0,sec);setq=''}go(v)},acts:()=>sheet('빠른 작업',`<div class="stack" style="gap:.5rem">${ACTS().map(([a,l])=>`<button class="btn g" data-a="do:${a}">${l}</button>`).join('')}</div>`),do:a=>{shut();X[a]()},side:v=>{A.side=+v;store();draw()},part:v=>{A.part=+v;fam='';store();draw();if(matchMedia('(max-width:899px)').matches){const y=$('pick').getBoundingClientRect().top-$('parts').getBoundingClientRect().bottom;if(y<0)scrollBy(0,y-8)}},
+ pick:v=>{v=+v;const p=A.part;if(p)recent(v);const nx=()=>{if(A.set.next&&p<6)A.part=p+1};if(val(p)===v){nx();store();return draw()}edit(c=>{put(p,v);if(p===1&&A.set.link)c.b[A.side][1]=v;nx()})},
+ fam:v=>{fam=v;keep(()=>view==='ref'?refV():pick())},
+ swap:()=>edit(c=>{const k=c.k[A.side];[k[1],k[2]]=[k[2],k[1]];if(A.set.link)c.b[A.side][1]=k[1]}),swapT:()=>edit(c=>c.b[A.side].reverse()),
+ copySide:()=>{edit(c=>{c.k[1-A.side]=[...c.k[A.side]];c.b[1-A.side]=[...c.b[A.side]]});toast(`${N[1-A.side]} 유니폼에 똑같이 넣었어요`)},
+ flip:()=>edit(c=>{c.k.reverse();c.b.reverse()}),
+ rand:()=>edit(c=>{const a=1+(Math.random()*37|0),far=C.map((_,i)=>i+1).filter(n=>dist(n,a)>45),b=rnd(far.includes(34)&&Math.random()<.35?[34]:far);c.k[A.side]=[Math.random()*20|0,a,b,rnd([a,b,34,2]),rnd([a,b])];c.b[A.side]=[cr(b,a)>3?b:bestText(a),a]}),
+ clear:()=>edit(c=>{c.k[A.side]=[0,34,34,34,34];c.b[A.side]=[2,34]}),
+ undo:()=>{const h=H[A.cur],c=cur();if(!h?.u.length)return;h.r.push(JSON.stringify([c.k,c.b]));[c.k,c.b]=JSON.parse(h.u.pop());touch();draw()},
+ redo:()=>{const h=H[A.cur],c=cur();if(!h?.r.length)return;h.u.push(JSON.stringify([c.k,c.b]));[c.k,c.b]=JSON.parse(h.r.pop());touch();draw()},
+ fixText:i=>edit(c=>c.b[i][0]=bestText(c.b[i][1])),fixBack:i=>edit(c=>{c.b[i][1]=c.k[i][1];if(cr(...c.b[i])<2.4)c.b[i][0]=bestText(c.b[i][1])}),
+ ctab:v=>{codeTab=v;keep(code)},copy:v=>copy(codeOf(v),v==='all'?`구단 ${Object.keys(A.clubs).length}개를 복사했어요`:v==='nums'?'번호를 복사했어요':'구단 코드를 복사했어요'),save:v=>save(v==='all'?'wsc-clubs.txt':fname(cur())+'.txt',codeOf(v)),
+ code:()=>{sheet('데이터팩 코드','<div id="codeBox"></div>');code()},close:shut,no:()=>$('ask').close(),yes:()=>{$('ask').close();yes?.()},
+ switch:()=>sheet('구단 고르기',`<div class="row2" style="margin-bottom:.75rem"><button class="btn" data-a="new:add">새 구단</button><button class="btn g" data-a="new:set">고칠 구단</button></div>${list('new').slice(0,30).map(c=>item(c)).join('')}${Object.keys(A.clubs).length>30?'<button class="btn g" data-a="go:lib">보관함에서 모두 보기</button>':''}`),
+ open:i=>{A.cur=i;store();shut();go(view==='info'?'info':'edit')},
+ new:m=>{const c=make({mode:m,...(m==='set'?{cid:''}:{})});A.clubs[c.id]=c;A.cur=c.id;touch(c);shut();go('info');$('f-name').focus()},
+ more:i=>{const c=A.clubs[i];sheet(nm(c),`<div class="stack" style="gap:.5rem"><button class="btn g" data-a="open:${i}">꾸미기</button><button class="btn g" data-a="copyOne:${i}">코드 복사</button><button class="btn g" data-a="dup:${i}">똑같이 하나 더 만들기</button><button class="btn r" data-a="del:${i}">지우기</button></div>`)},
+ copyOne:i=>{shut();copy(steps([A.clubs[i]]),'구단 코드를 복사했어요')},
+ dup:i=>{const s=A.clubs[i],c=clean({...s,id:newId(),name:(s.name||'구단')+' 2',cid:s.mode==='add'&&A.set.autoId?nextId():''});delete c.synced;delete c.sample;A.clubs[c.id]=c;touch(c);shut();lib();toast('하나 더 만들었어요')},
+ del:i=>{const c=A.clubs[i];shut();ask(`${nm(c)}을(를) 지울까요?`,'지우면 되돌릴 수 없어요.','지우기',()=>{drop(i);lib();toast('지웠어요')})},
+ mode:v=>{const c=cur();c.mode=v;if(v==='add'&&A.set.autoId&&(!c.cid||+c.cid<90000))c.cid=nextId();touch();keep(info);code()},st:v=>{cur().stType=v;touch();keep(info);code()},
+ inc:k=>stepN(k,1),dec:k=>stepN(k,-1),
+ logo:()=>$('logoFile').click(),logoDel:()=>{delete cur().logo;delete logoBlob[A.cur];touch();info()},logoSave:()=>save((cur().cid||fname(cur()))+'.png',logoBlob[A.cur]),
+ grp:v=>{grp=v;shown=40;keep(lib)},sort:v=>{sort=v;keep(lib)},moreList:()=>{shown+=60;libList()},
+ load:()=>{const r=load($('paste').value);if(typeof r==='string')return toast(r);$('paste').value='';lib();toast(`구단 ${r}개를 불러왔어요`)},
+ copyList:()=>{const f=found();f.length?copy(steps(f),`구단 ${f.length}개를 복사했어요`):toast('내보낼 구단이 없어요')},saveList:()=>{const f=found();f.length?save((grp?grp.replace(/[^\w가-힣-]/g,''):'wsc-clubs')+'.txt',steps(f)):toast('내보낼 구단이 없어요')},
+ ref:v=>{ref=v;fam='';keep(refV)},cp:v=>copy(v,`${v}번 ${cn(v)}을 복사했어요`),wear:v=>{push();cur().k[A.side][0]=+v;touch();keep(refV);toast(`${N[A.side]} 유니폼을 ${v}번 무늬로 바꿨어요`)},tac:v=>{cur().tactic=v;touch();keep(refV);toast(`전술을 ${TAC[v-1]}로 정했어요`)},
+ sec:i=>{sec=+i;setV();if(small())scrollTo(0,0)},tg:k=>{A.set[k]=!A.set[k];after()},set:(k,v)=>{A.set[k]=typeof D[k]==='number'?+v:v;after()},
+ bk:()=>copy(backup(),'백업을 복사했어요'),bkSave:()=>save('wsc-backup.json',backup()),
+ resetSet:()=>ask('설정을 처음으로 되돌릴까요?','구단은 그대로 남아요.','되돌리기',()=>{A.set={...D};after();toast('설정을 되돌렸어요')}),
+ wipe:()=>ask('구단을 모두 지울까요?',`보관함에 있는 구단 ${Object.keys(A.clubs).length}개가 사라지고 되돌릴 수 없어요. 먼저 백업해 두는 걸 추천해요.`,'모두 지우기',()=>{for(const i of Object.keys(A.clubs)){const c=A.clubs[i];if(c.synced&&col)gone.add(i);delete A.clubs[i]}dirty.clear();const n=make();A.clubs[n.id]=n;A.cur=n.id;H={};touch(n);setV();toast('모두 지웠어요')})
+};
+const after=()=>{store();look();keep(()=>{setList();top();code()})};
+const live=()=>{const c=cur();$('infoBan').innerHTML=banner(c,0)+`<div class="strip">${strip(c)}</div>`;top();mini();code()};
+const mark=k=>{const e=document.querySelector(`[data-f="${k}"]`);if(!e)return;const c=cur(),m=k==='country'?badC(c):badF(c,k);e.classList.toggle('bad',!!m);const s=e.querySelector('small');if(s)s.textContent=m||s.dataset.h};
+const stepN=(k,d)=>{const c=cur(),[a,b]=F[k](c);const v=c[k].trim()===''?(k==='youth'||k==='training'?10:+c.rating||60):(+c[k]||0)+d;c[k]=String(Math.min(b,Math.max(a,v)));$('f-'+k).value=c[k];touch();mark(k);live()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled){const[a,...r]=b.dataset.a.split(':');X[a]?.(...r)}else if(e.target.tagName==='DIALOG'){const r=e.target.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)e.target.close()}});
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k,s=t.dataset.s;
+  if(k){const c=cur();c[k]=t.value;touch();mark(k);if(k==='rating')mark('rating');live()}
+  else if(s){A.set[s]=s==='country'?t.value.toUpperCase():t.value;store()}
+  else if(t.id==='libQ'){q=t.value;shown=40;libList()}else if(t.id==='setQ'){setq=t.value;setList()}});
+document.addEventListener('change',e=>{if(e.target.id==='f-country'&&/^BRA$/i.test(e.target.value)!==!!$('f-state'))info()});
+document.addEventListener('keydown',e=>{const typing=e.target.closest?.('input,textarea,select');
+  if(typing&&e.key==='Enter'&&e.target.tagName==='INPUT')e.target.blur();
+  if(!A?.set.keys||typing||document.querySelector('dialog[open]'))return;const m=e.ctrlKey||e.metaKey,k=e.key.toLowerCase(),c=e.code;
+  if(m&&k==='z'){e.preventDefault();if(view==='edit')X[e.shiftKey?'redo':'undo']()}else if(m&&k==='y'){e.preventDefault();if(view==='edit')X.redo()}
+  else if(e.altKey&&/^Digit[1-5]$/.test(c)){e.preventDefault();go(TAB[c[5]-1][0])}
+  else if(m||e.altKey)return;else if(c==='KeyC')X.copy(A.set.what);else if(c==='KeyE')X.code();
+  else if(c==='KeyD'){const dark=getComputedStyle(root).colorScheme==='dark'||A.set.mode==='system'&&!root.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches;A.set.mode=dark?'light':'dark';store();look();if(view==='set')setList()}
+  else if(view==='edit'&&c==='KeyH')X.side(0);else if(view==='edit'&&c==='KeyA')X.side(1);else if(view==='edit'&&/^Digit[1-7]$/.test(c))X.part(c[5]-1)});
+/* 로고: 미리보기용 96px은 구단에, 팩용 512px PNG는 이 화면에만 */
+$('logoFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const id=A.cur,u=URL.createObjectURL(f);try{const im=new Image;im.src=u;await im.decode();
+    const fit=n=>{const c=document.createElement('canvas');c.width=c.height=n;const w=im.naturalWidth||n,h=im.naturalHeight||n,s=Math.min(n/w,n/h),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,(n-w*s)/2,(n-h*s)/2,w*s,h*s);return c};
+    let d=fit(96).toDataURL('image/webp',.9);if(!okLogo(d))d=fit(96).toDataURL('image/png');if(!okLogo(d))throw 0;A.clubs[id].logo=d;logoBlob[id]=await new Promise(r=>fit(512).toBlob(r,'image/png'));touch(A.clubs[id]);info();toast('로고를 넣었어요')}catch(x){toast('이 그림은 열 수 없어요. PNG나 WebP로 올려주세요')}URL.revokeObjectURL(u)});
+/* 아래로 밀어서 창 닫기 */
+{const g=document.querySelector('.grab'),d=$('sheet');let y=null;g.addEventListener('pointerdown',e=>{y=e.clientY;g.setPointerCapture(e.pointerId)});g.addEventListener('pointermove',e=>{if(y!=null)d.style.transform=`translateY(${Math.max(0,e.clientY-y)}px)`});const end=e=>{if(y==null)return;const m=e.clientY-y;y=null;if(m>90)d.close();d.style.transform=''};g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end)}
+window.claude?.use?.('downloads').then(x=>{if(x){dl=x;if(A){const typing=document.activeElement?.closest('input,textarea,select');if(!typing)go(view,1);else code()}}}).catch(()=>{});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({A,view}));
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}
+</script>
+</body></html>
